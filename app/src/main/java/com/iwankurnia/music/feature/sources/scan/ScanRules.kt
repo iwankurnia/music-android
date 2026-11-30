@@ -17,7 +17,7 @@ object ScanRules {
 
     /** Same rule as the library track: lower-cased (album artist, else artist) + "|" + lower-cased album. */
     fun albumKey(albumArtist: String, artist: String, album: String): String =
-        albumArtist.ifBlank { artist }.trim().lowercase() + "|" + album.trim().lowercase()
+        com.iwankurnia.music.core.model.AlbumKeys.of(albumArtist, artist, album)
 
     /**
      * Folders left out in Folders ("<source>:<sourceId>:<folder>"): [folder] is out when it is one

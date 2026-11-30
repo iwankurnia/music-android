@@ -18,12 +18,8 @@ object LibraryRules {
     const val ART_MAX_PX = 600
 
     /** "Kite Radio|monsoon static": lower-cased (album artist, else artist) + "|" + lower-cased album. "" when there is no album. */
-    fun albumKey(albumArtist: String, artist: String, album: String): String {
-        val a = album.trim()
-        if (a.isEmpty()) return ""
-        val who = albumArtist.trim().ifEmpty { artist.trim() }
-        return who.lowercase(Locale.ROOT) + "|" + a.lowercase(Locale.ROOT)
-    }
+    fun albumKey(albumArtist: String, artist: String, album: String): String =
+        com.iwankurnia.music.core.model.AlbumKeys.of(albumArtist, artist, album)
 
     /** MediaStore's RELATIVE_PATH ("Music/Kite Radio/") as a folder: no leading or trailing slash. */
     fun folderOf(relativePath: String?): String =

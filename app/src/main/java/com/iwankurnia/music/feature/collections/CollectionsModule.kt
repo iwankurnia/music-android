@@ -17,5 +17,9 @@ object CollectionsModule {
         scope.launch { runCatching { PlaylistStore.seedSmartOnce(app) } }
         // Art for albums without any, while "Find missing album art" is on.
         MissingArtPass.install(app, scope)
+        // Android Auto lists smart playlists through the extras track's browse tree.
+        com.iwankurnia.music.feature.extras.AutoBrowse.smartSongs = { id ->
+            com.iwankurnia.music.feature.collections.smart.SmartPlaylists.songs(id)
+        }
     }
 }

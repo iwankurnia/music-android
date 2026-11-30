@@ -136,7 +136,7 @@ object NasUri {
 object AlbumKeys {
     fun of(albumArtist: String, artist: String, album: String): String {
         if (album.isBlank()) return ""
-        val who = albumArtist.ifBlank { artist }.trim().lowercase()
-        return who + "|" + album.trim().lowercase()
+        val who = albumArtist.trim().ifEmpty { artist.trim() }
+        return who.lowercase(java.util.Locale.ROOT) + "|" + album.trim().lowercase(java.util.Locale.ROOT)
     }
 }
