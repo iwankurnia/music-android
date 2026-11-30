@@ -114,7 +114,7 @@ fun AlbumsScreen(nav: NavController) {
         ) {
             item(key = "header", span = { GridItemSpan(maxLineSpan) }) {
                 val n = shown?.size
-                val subtitle = if (n == null) null else LibraryRules.count(n, "album") + " · sorted by " + sort.label.lowercase() + if (reversed) ", reversed" else ""
+                val subtitle = if (n == null) " " else LibraryRules.count(n, "album") + " · sorted by " + sort.label.lowercase() + if (reversed) ", reversed" else ""
                 SubPageHeader("Albums", subtitle, Modifier.parallaxTitle(grid, "header")) {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         BackButton(back)

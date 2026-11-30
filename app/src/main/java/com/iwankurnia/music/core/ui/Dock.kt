@@ -319,6 +319,13 @@ object TabSwitch {
 
 fun goTab(nav: NavController, tab: MainTab) {
     TabSwitch.mark()
+    if (tab == MainTab.LIBRARY) {
+        // Library is the start page, always at the bottom of the stack: go back down to it,
+        // saving the other tab's pages so that tab reopens where it was. Navigating to it with
+        // launchSingleTop instead swapped in a new copy of the page that never started, so its
+        // counts and lists stayed empty until the app was restarted.
+        if (nav.popBackStack<LibraryRoute>(inclusive = false, saveState = true)) return
+    }
     val route: Any = when (tab) {
         MainTab.LIBRARY -> LibraryRoute
         MainTab.PLAYLISTS -> PlaylistsRoute

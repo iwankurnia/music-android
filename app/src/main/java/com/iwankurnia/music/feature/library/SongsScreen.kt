@@ -116,7 +116,7 @@ fun SongsScreen(nav: NavController, startSelecting: Boolean) {
             item(key = "header") {
                 val subtitle = when {
                     selecting -> "${pickedNow.size} selected"
-                    songs == null -> null
+                    songs == null -> " "
                     else -> listOf(LibraryRules.count(all.size, "song"), LibraryRules.hoursLabel(totalMs), "by " + sort.label.lowercase()).joinToString(" · ")
                 }
                 SubPageHeader("Songs", subtitle, Modifier.parallaxTitle(list, "header")) {

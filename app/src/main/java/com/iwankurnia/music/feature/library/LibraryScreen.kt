@@ -105,7 +105,8 @@ fun LibraryScreen(nav: NavController) {
             verticalArrangement = Arrangement.spacedBy(22.dp),
         ) {
             val subtitle = when {
-                o == null -> null
+                // A blank line while loading keeps the title where it will be (no jump when it fills).
+                o == null -> " "
                 o.songs == 0 && scan.running -> "Looking for music · ${LibraryRules.count(scan.found, "song")} so far"
                 o.songs == 0 -> "No songs yet"
                 else -> listOf(

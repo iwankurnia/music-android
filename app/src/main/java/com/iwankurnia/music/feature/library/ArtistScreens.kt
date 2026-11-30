@@ -70,7 +70,7 @@ fun ArtistsScreen(nav: NavController) {
     Box(Modifier.fillMaxSize()) {
         LazyColumn(state = list, contentPadding = pagePadding(), modifier = Modifier.fillMaxSize()) {
             item(key = "header") {
-                SubPageHeader("Artists", artists?.let { LibraryRules.count(it.size, "artist") }, Modifier.parallaxTitle(list, "header")) {
+                SubPageHeader("Artists", artists?.let { LibraryRules.count(it.size, "artist") } ?: " ", Modifier.parallaxTitle(list, "header")) {
                     Row(Modifier.fillMaxWidth()) { BackButton(back) }
                 }
             }
@@ -126,7 +126,7 @@ fun ArtistScreen(nav: NavController, name: String) {
                             Spacer(Modifier.weight(1f))
                             ArtistPicture(a?.pictureArt, a?.pictureSeed ?: name, 112.dp, Modifier.padding(top = 4.dp))
                         }
-                        ScreenTitle(name, a?.let { subtitle(it) })
+                        ScreenTitle(name, a?.let { subtitle(it) } ?: " ")
                     }
                 }
             }

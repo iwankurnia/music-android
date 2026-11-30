@@ -17,7 +17,7 @@ import com.iwankurnia.music.nav.WelcomeRoute
 
 /** The library track's screens. */
 fun NavGraphBuilder.libraryGraph(nav: NavHostController) {
-    composable<WelcomeRoute> { WelcomeScreen(nav) }
+    page<WelcomeRoute> { WelcomeScreen(nav) }
     page<LibraryRoute> { LibraryScreen(nav) }
     page<AlbumsRoute> { AlbumsScreen(nav) }
     page<AlbumRoute> { AlbumScreen(nav, it.toRoute<AlbumRoute>().albumKey) }

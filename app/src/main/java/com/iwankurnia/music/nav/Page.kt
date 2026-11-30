@@ -11,12 +11,16 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 
 /**
- * A page that shows the dock, on a solid surface. Switching tabs is instant, and for the new
- * page's first frame the old one is still drawn under it; a see-through page (its list not laid
- * out yet) would let the old page show through for that frame, which reads as a blink.
+ * Every page sits on a solid surface. A tab switch is instant, so for the new page's first frame
+ * the old one is still drawn under it; and opening a page fades it in over the old one, which
+ * stays solid underneath (AppNavHost). A see-through page would let the old one show through.
  */
+@Composable
+fun PageSurface(content: @Composable () -> Unit) {
+    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface)) { content() }
+}
+
+/** A navigation page on a [PageSurface]. */
 inline fun <reified T : Any> NavGraphBuilder.page(noinline content: @Composable (NavBackStackEntry) -> Unit) {
-    composable<T> { entry ->
-        Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface)) { content(entry) }
-    }
+    composable<T> { entry -> PageSurface { content(entry) } }
 }

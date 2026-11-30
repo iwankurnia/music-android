@@ -25,11 +25,14 @@ fun AppNavHost(nav: NavHostController, start: Any) {
     NavHost(
         navController = nav,
         startDestination = start,
-        // Opening a page fades and grows it in; switching tabs is instant (see TabSwitch), as in
-        // Files. The dock is not part of any page (AppDock), so it never fades with them.
+        // Switching tabs is instant (see TabSwitch), as in Files. Opening and closing other pages
+        // fades, and only the page on top animates while the one underneath stays solid, as in
+        // Gallery: when both faded at once, each was half see-through mid-way and the two titles
+        // showed over each other. Going forward the new page is on top; going back the page that
+        // closes is. The dock is not part of any page (AppDock), so it never fades with them.
         enterTransition = { if (isTabChange()) EnterTransition.None else fadeIn(tween(220)) + scaleIn(tween(220), initialScale = 0.97f) },
-        exitTransition = { if (isTabChange()) ExitTransition.None else fadeOut(tween(160)) },
-        popEnterTransition = { if (isTabChange()) EnterTransition.None else fadeIn(tween(220)) },
+        exitTransition = { if (isTabChange()) ExitTransition.None else ExitTransition.KeepUntilTransitionsFinished },
+        popEnterTransition = { EnterTransition.None },
         popExitTransition = { if (isTabChange()) ExitTransition.None else fadeOut(tween(160)) + scaleOut(tween(160), targetScale = 0.97f) },
     ) {
         libraryGraph(nav)

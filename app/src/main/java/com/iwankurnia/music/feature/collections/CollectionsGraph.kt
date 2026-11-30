@@ -26,10 +26,10 @@ import com.iwankurnia.music.nav.TagEditorRoute
 fun NavGraphBuilder.collectionsGraph(nav: NavHostController) {
     page<PlaylistsRoute> { PlaylistsScreen(nav) }
     page<PlaylistRoute> { PlaylistScreen(nav, it.toRoute<PlaylistRoute>().id) }
-    composable<SmartPlaylistEditRoute> { SmartEditScreen(nav, it.toRoute<SmartPlaylistEditRoute>().id) }
+    page<SmartPlaylistEditRoute> { SmartEditScreen(nav, it.toRoute<SmartPlaylistEditRoute>().id) }
     page<StatsRoute> { StatsScreen(nav) }
-    composable<TagEditorRoute> { val r = it.toRoute<TagEditorRoute>(); TagEditorScreen(nav, r.songId, r.albumKey) }
-    composable<SettingsRoute> { SettingsScreen(nav) }
+    page<TagEditorRoute> { val r = it.toRoute<TagEditorRoute>(); TagEditorScreen(nav, r.songId, r.albumKey) }
+    page<SettingsRoute> { SettingsScreen(nav) }
     // A real bottom sheet over the page underneath (like Files' audio sheet).
     dialog<AddToPlaylistRoute>(dialogProperties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         AddToPlaylistSheet(nav, it.toRoute<AddToPlaylistRoute>().songIds)

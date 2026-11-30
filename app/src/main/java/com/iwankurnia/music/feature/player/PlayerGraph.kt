@@ -11,6 +11,8 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.dialog
 import androidx.navigation.toRoute
+import com.iwankurnia.music.nav.page
+import com.iwankurnia.music.nav.PageSurface
 import com.iwankurnia.music.nav.LyricsRoute
 import com.iwankurnia.music.nav.NowPlayingRoute
 import com.iwankurnia.music.nav.QueueRoute
@@ -23,10 +25,10 @@ fun NavGraphBuilder.playerGraph(nav: NavHostController) {
     composable<NowPlayingRoute>(
         enterTransition = { slideInVertically(tween(320)) { it } + fadeIn(tween(200)) },
         popExitTransition = { slideOutVertically(tween(260)) { it } + fadeOut(tween(260)) },
-    ) { NowPlayingScreen(nav) }
-    composable<LyricsRoute> { LyricsScreen(nav) }
-    composable<QueueRoute> { QueueScreen(nav) }
-    composable<SoundRoute> { SoundScreen(nav) }
+    ) { PageSurface { NowPlayingScreen(nav) } }
+    page<LyricsRoute> { LyricsScreen(nav) }
+    page<QueueRoute> { QueueScreen(nav) }
+    page<SoundRoute> { SoundScreen(nav) }
     dialog<SleepRoute>(dialogProperties = sheetProperties) { SleepSheet(nav) }
     dialog<SongMenuRoute>(dialogProperties = sheetProperties) { SongMenuSheet(nav, it.toRoute<SongMenuRoute>().songId) }
 }
