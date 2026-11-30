@@ -75,6 +75,10 @@ bump with an upgrade step) and list every such change in your final report.
   installs a factory that serves `nas://` (and downloaded copies) and delegates the rest.
 - Writers call `Library.changed()` after writes; screens collect `Library.live { ... }` flows.
 - The player logs plays with `Library.recordPlay` (stats and smart playlists read them).
+- Cross-track hooks: `core/data/ScanRegistry.kt` (library owns `fullScan`; sources registers its NAS
+  scanner as an `ExtraScanner`), `core/data/Hooks.kt` (sources sets downloads and `nas://` read/write
+  for everyone else), `core/player/Outputs.kt` (extras implements `RemoteOutput` for network
+  speakers; the player delegates to `Outputs.remote` while it is set).
 
 ## Network shares from Files
 
