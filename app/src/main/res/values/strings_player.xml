@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Notification channel for the media notification (Settings > Notifications). -->
+    <string name="player_notification_channel">Now playing</string>
+</resources>
