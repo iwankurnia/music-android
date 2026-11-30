@@ -61,8 +61,6 @@ import com.iwankurnia.music.core.ui.DockPadding
 import com.iwankurnia.music.core.ui.EmptyState
 import com.iwankurnia.music.core.ui.Group
 import com.iwankurnia.music.core.ui.ListRow
-import com.iwankurnia.music.core.ui.MainTab
-import com.iwankurnia.music.core.ui.MusicDock
 import com.iwankurnia.music.core.ui.PillButton
 import com.iwankurnia.music.core.ui.PillStyle
 import com.iwankurnia.music.core.ui.ScreenTitle
@@ -222,7 +220,6 @@ fun NetworkScreen(nav: NavController) {
                 }
             }
         }
-        MusicDock(nav, MainTab.LIBRARY, Modifier.align(Alignment.BottomCenter))
     }
 }
 

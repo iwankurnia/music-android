@@ -68,8 +68,6 @@ import com.iwankurnia.music.core.model.Station
 import com.iwankurnia.music.core.ui.DockPadding
 import com.iwankurnia.music.core.ui.EmptyState
 import com.iwankurnia.music.core.ui.Group
-import com.iwankurnia.music.core.ui.MainTab
-import com.iwankurnia.music.core.ui.MusicDock
 import com.iwankurnia.music.core.ui.PillButton
 import com.iwankurnia.music.core.ui.PillStyle
 import com.iwankurnia.music.core.ui.RoundIconButton
@@ -225,7 +223,6 @@ fun RadioScreen(nav: NavController, addStation: Boolean) {
                 )
             }
         }
-        MusicDock(nav, MainTab.RADIO, Modifier.align(Alignment.BottomCenter))
     }
 
     if (adding) AddStationSheet(onClose = { adding = false })

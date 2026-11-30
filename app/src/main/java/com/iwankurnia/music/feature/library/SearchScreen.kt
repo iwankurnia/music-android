@@ -79,7 +79,6 @@ import com.iwankurnia.music.core.ui.Cookie9
 import com.iwankurnia.music.core.ui.CoverArt
 import com.iwankurnia.music.core.ui.EmptyState
 import com.iwankurnia.music.core.ui.ListRow
-import com.iwankurnia.music.core.ui.MusicDock
 import com.iwankurnia.music.core.ui.PillButton
 import com.iwankurnia.music.core.ui.SectionCap
 import com.iwankurnia.music.nav.AlbumRoute
@@ -242,7 +241,6 @@ fun SearchScreen(nav: NavController) {
                 }
             }
         }
-        MusicDock(nav, null, Modifier.align(Alignment.BottomCenter))
     }
 }
 

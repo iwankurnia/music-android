@@ -39,8 +39,6 @@ import com.iwankurnia.music.core.model.Album
 import com.iwankurnia.music.core.model.SourceKind
 import com.iwankurnia.music.core.ui.BackButton
 import com.iwankurnia.music.core.ui.EmptyState
-import com.iwankurnia.music.core.ui.MainTab
-import com.iwankurnia.music.core.ui.MusicDock
 import com.iwankurnia.music.core.ui.RoundIconButton
 import com.iwankurnia.music.core.ui.parallaxTitle
 import com.iwankurnia.music.nav.AlbumRoute
@@ -160,6 +158,5 @@ fun AlbumsScreen(nav: NavController) {
                 }
             }
         }
-        MusicDock(nav, MainTab.LIBRARY, Modifier.align(Alignment.BottomCenter))
     }
 }

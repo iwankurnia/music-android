@@ -13,12 +13,14 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.navigation.compose.rememberNavController
 import com.iwankurnia.music.core.data.AppSettings
 import com.iwankurnia.music.core.data.SettingsStore
 import com.iwankurnia.music.core.player.Playback
 import com.iwankurnia.music.feature.player.PlayerController
+import com.iwankurnia.music.core.ui.AppDock
 import com.iwankurnia.music.core.ui.MusicTheme
 import com.iwankurnia.music.nav.AppNavHost
 import com.iwankurnia.music.nav.LibraryRoute
@@ -45,6 +47,8 @@ class MainActivity : ComponentActivity() {
                         // Decided once per launch: finishing Welcome navigates on by itself.
                         val start = remember { if (s.onboarded) LibraryRoute else WelcomeRoute }
                         AppNavHost(nav, start)
+                        // One dock above every page, so it never fades with them.
+                        AppDock(nav, Modifier.align(Alignment.BottomCenter))
                         // Widgets open a page directly (extra "open").
                         val open by openRequest.collectAsState()
                         LaunchedEffect(open) {

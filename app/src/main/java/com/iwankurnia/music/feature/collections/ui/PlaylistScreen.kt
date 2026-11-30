@@ -77,8 +77,6 @@ import com.iwankurnia.music.core.ui.Cookie9
 import com.iwankurnia.music.core.ui.CoverArt
 import com.iwankurnia.music.core.ui.DockPadding
 import com.iwankurnia.music.core.ui.EmptyState
-import com.iwankurnia.music.core.ui.MainTab
-import com.iwankurnia.music.core.ui.MusicDock
 import com.iwankurnia.music.core.ui.PillButton
 import com.iwankurnia.music.core.ui.PillStyle
 import com.iwankurnia.music.core.ui.RoundIconButton
@@ -291,7 +289,6 @@ fun PlaylistScreen(nav: NavController, id: Long) {
                 }
             }
         }
-        MusicDock(nav, MainTab.PLAYLISTS, Modifier.align(Alignment.BottomCenter))
 
         if (renaming) {
             NameDialog("Rename playlist", p.name, "Rename", onDismiss = { renaming = false }) { name ->

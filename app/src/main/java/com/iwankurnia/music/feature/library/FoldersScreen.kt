@@ -59,8 +59,6 @@ import com.iwankurnia.music.core.model.SourceKind
 import com.iwankurnia.music.core.player.Playback
 import com.iwankurnia.music.core.ui.BackButton
 import com.iwankurnia.music.core.ui.EmptyState
-import com.iwankurnia.music.core.ui.MainTab
-import com.iwankurnia.music.core.ui.MusicDock
 import com.iwankurnia.music.core.ui.NoteCard
 import com.iwankurnia.music.core.ui.PillButton
 import com.iwankurnia.music.core.ui.PillStyle
@@ -256,7 +254,6 @@ fun FoldersScreen(nav: NavController, route: FoldersRoute) {
                 }
             }
         }
-        MusicDock(nav, MainTab.LIBRARY, Modifier.align(Alignment.BottomCenter))
     }
 }
 

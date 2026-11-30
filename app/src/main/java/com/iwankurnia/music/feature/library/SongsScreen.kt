@@ -56,13 +56,12 @@ import com.iwankurnia.music.core.data.Library
 import com.iwankurnia.music.core.model.Song
 import com.iwankurnia.music.core.model.SourceKind
 import com.iwankurnia.music.core.player.Playback
+import com.iwankurnia.music.core.ui.HideDock
 import com.iwankurnia.music.core.ui.BackButton
 import com.iwankurnia.music.core.ui.BottomScrim
 import com.iwankurnia.music.core.ui.DockPadding
 import com.iwankurnia.music.core.ui.EmptyState
 import com.iwankurnia.music.core.ui.FloatingPill
-import com.iwankurnia.music.core.ui.MainTab
-import com.iwankurnia.music.core.ui.MusicDock
 import com.iwankurnia.music.core.ui.PillButton
 import com.iwankurnia.music.core.ui.PillStyle
 import com.iwankurnia.music.core.ui.RoundIconButton
@@ -96,6 +95,8 @@ fun SongsScreen(nav: NavController, startSelecting: Boolean) {
 
     fun endSelect() { selecting = false; picked = emptySet() }
     BackHandler(enabled = selecting) { endSelect() }
+    // Select mode has its own action pill where the dock sits.
+    HideDock(selecting)
 
     val all = songs.orEmpty()
     // Picked songs that left the library meanwhile drop out of the selection.
@@ -210,7 +211,6 @@ fun SongsScreen(nav: NavController, startSelecting: Boolean) {
                 onPick = { l -> sections.firstOrNull { it.letter == l }?.let { scope.launch { list.scrollToItem(it.firstIndex) } } },
                 modifier = Modifier.align(Alignment.TopEnd).padding(top = h * 0.36f, bottom = DockPadding, end = 2.dp),
             )
-            MusicDock(nav, MainTab.LIBRARY, Modifier.align(Alignment.BottomCenter))
         }
     }
 

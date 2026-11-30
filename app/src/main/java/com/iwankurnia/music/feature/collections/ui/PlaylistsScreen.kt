@@ -57,8 +57,6 @@ import com.iwankurnia.music.core.model.Playlist
 import com.iwankurnia.music.core.ui.DockPadding
 import com.iwankurnia.music.core.ui.Group
 import com.iwankurnia.music.core.ui.ListRow
-import com.iwankurnia.music.core.ui.MainTab
-import com.iwankurnia.music.core.ui.MusicDock
 import com.iwankurnia.music.core.ui.NoteCard
 import com.iwankurnia.music.core.ui.RoundIconButton
 import com.iwankurnia.music.core.ui.ScreenTitle
@@ -187,7 +185,6 @@ fun PlaylistsScreen(nav: NavController) {
                 }
             }
         }
-        MusicDock(nav, MainTab.PLAYLISTS, Modifier.align(Alignment.BottomCenter))
     }
 
     if (naming) {

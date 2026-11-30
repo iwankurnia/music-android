@@ -53,8 +53,6 @@ import com.iwankurnia.music.core.ui.CoverArt
 import com.iwankurnia.music.core.ui.DockPadding
 import com.iwankurnia.music.core.ui.Group
 import com.iwankurnia.music.core.ui.ListRow
-import com.iwankurnia.music.core.ui.MainTab
-import com.iwankurnia.music.core.ui.MusicDock
 import com.iwankurnia.music.core.ui.NoteCard
 import com.iwankurnia.music.core.ui.ScreenTitle
 import com.iwankurnia.music.core.ui.SectionCap
@@ -148,7 +146,6 @@ fun StatsScreen(nav: NavController) {
                 SourcesCard(s.sources)
             }
         }
-        MusicDock(nav, MainTab.PLAYLISTS, Modifier.align(Alignment.BottomCenter))
     }
 }
 

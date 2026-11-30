@@ -13,6 +13,7 @@ import com.iwankurnia.music.feature.collections.ui.SettingsScreen
 import com.iwankurnia.music.feature.collections.ui.SmartEditScreen
 import com.iwankurnia.music.feature.collections.ui.StatsScreen
 import com.iwankurnia.music.feature.collections.ui.TagEditorScreen
+import com.iwankurnia.music.nav.page
 import com.iwankurnia.music.nav.AddToPlaylistRoute
 import com.iwankurnia.music.nav.PlaylistRoute
 import com.iwankurnia.music.nav.PlaylistsRoute
@@ -23,10 +24,10 @@ import com.iwankurnia.music.nav.TagEditorRoute
 
 /** The collections track's screens: playlists, smart playlists, stats, the tag editor, Settings, Add to playlist. */
 fun NavGraphBuilder.collectionsGraph(nav: NavHostController) {
-    composable<PlaylistsRoute> { PlaylistsScreen(nav) }
-    composable<PlaylistRoute> { PlaylistScreen(nav, it.toRoute<PlaylistRoute>().id) }
+    page<PlaylistsRoute> { PlaylistsScreen(nav) }
+    page<PlaylistRoute> { PlaylistScreen(nav, it.toRoute<PlaylistRoute>().id) }
     composable<SmartPlaylistEditRoute> { SmartEditScreen(nav, it.toRoute<SmartPlaylistEditRoute>().id) }
-    composable<StatsRoute> { StatsScreen(nav) }
+    page<StatsRoute> { StatsScreen(nav) }
     composable<TagEditorRoute> { val r = it.toRoute<TagEditorRoute>(); TagEditorScreen(nav, r.songId, r.albumKey) }
     composable<SettingsRoute> { SettingsScreen(nav) }
     // A real bottom sheet over the page underneath (like Files' audio sheet).

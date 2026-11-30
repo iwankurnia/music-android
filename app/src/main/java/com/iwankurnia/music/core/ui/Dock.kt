@@ -1,5 +1,10 @@
 package com.iwankurnia.music.core.ui
 
+import android.os.SystemClock
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -27,9 +32,12 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -47,38 +55,109 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
+import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavController
+import androidx.navigation.NavDestination.Companion.hasRoute
 import com.iwankurnia.music.core.player.Playback
+import com.iwankurnia.music.nav.AlbumRoute
+import com.iwankurnia.music.nav.AlbumsRoute
+import com.iwankurnia.music.nav.ArtistRoute
+import com.iwankurnia.music.nav.ArtistsRoute
+import com.iwankurnia.music.nav.DownloadsRoute
+import com.iwankurnia.music.nav.FoldersRoute
 import com.iwankurnia.music.nav.LibraryRoute
+import com.iwankurnia.music.nav.NetworkRoute
 import com.iwankurnia.music.nav.NowPlayingRoute
+import com.iwankurnia.music.nav.PlaylistRoute
 import com.iwankurnia.music.nav.PlaylistsRoute
 import com.iwankurnia.music.nav.RadioRoute
 import com.iwankurnia.music.nav.SearchRoute
+import com.iwankurnia.music.nav.SongsRoute
+import com.iwankurnia.music.nav.StatsRoute
 
 enum class MainTab(val label: String) { LIBRARY("Library"), PLAYLISTS("Playlists"), RADIO("Radio") }
 
 /** Height a scrolling list leaves free under the dock (mini player + tabs). */
 val DockPadding = 190.dp
 
+/** Which tab a page belongs to; [tab] null = the dock shows with no tab lit (Search). */
+private data class DockFor(val tab: MainTab?)
+
+/** The pages that show the dock, and the tab each one lights. Every other page has no dock. */
+private fun dockFor(entry: NavBackStackEntry): DockFor? {
+    val d = entry.destination
+    return when {
+        d.hasRoute<LibraryRoute>() || d.hasRoute<AlbumsRoute>() || d.hasRoute<AlbumRoute>() ||
+            d.hasRoute<ArtistsRoute>() || d.hasRoute<ArtistRoute>() || d.hasRoute<SongsRoute>() ||
+            d.hasRoute<FoldersRoute>() || d.hasRoute<NetworkRoute>() || d.hasRoute<DownloadsRoute>() -> DockFor(MainTab.LIBRARY)
+        d.hasRoute<PlaylistsRoute>() || d.hasRoute<PlaylistRoute>() || d.hasRoute<StatsRoute>() -> DockFor(MainTab.PLAYLISTS)
+        d.hasRoute<RadioRoute>() -> DockFor(MainTab.RADIO)
+        d.hasRoute<SearchRoute>() -> DockFor(null)
+        else -> null
+    }
+}
+
+/** Lets a page hide the dock while it shows its own bottom bar (Songs in select mode). */
+object DockControl {
+    /** The back-stack entry that asked for no dock, if any. */
+    var hiddenFor by mutableStateOf<String?>(null)
+}
+
+/** Hides the dock while [hidden], for as long as this page is on screen. */
+@Composable
+fun HideDock(hidden: Boolean) {
+    val id = (LocalViewModelStoreOwner.current as? NavBackStackEntry)?.id ?: return
+    DisposableEffect(id, hidden) {
+        if (hidden) DockControl.hiddenFor = id
+        onDispose { if (DockControl.hiddenFor == id) DockControl.hiddenFor = null }
+    }
+}
+
 /**
- * The bottom of every main page: a fade, the floating mini player (only while something is
- * loaded), and the tab pill in the TRUE centre with the round Search button hanging on the right
- * edge (Iwan's centred-pill rule). [current] null = no tab highlighted (Search, sub-pages).
+ * The one dock of the app, drawn ABOVE the pages (in MainActivity) rather than inside each one,
+ * so it stays put while pages fade and grow in and out; a copy per page faded out and back in on
+ * every move, which read as a blink. It follows the page on top: sheets and dialogs open over a
+ * page, so the dock belongs to the page under them.
  */
 @Composable
-fun MusicDock(nav: NavController, current: MainTab?, modifier: Modifier = Modifier, showTabs: Boolean = true) {
+fun AppDock(nav: NavController, modifier: Modifier = Modifier) {
+    val stack by nav.currentBackStack.collectAsState()
+    val page = stack.lastOrNull { it.destination.navigatorName != "dialog" }
+    val mode = page?.let(::dockFor)
+    val hidden = page != null && DockControl.hiddenFor == page.id
+    // The last page's tab, so the dock keeps its look while it fades out.
+    val last = remember { arrayOfNulls<DockFor>(1) }
+    if (mode != null) last[0] = mode
+    AnimatedVisibility(
+        visible = mode != null && !hidden,
+        enter = fadeIn(tween(220, delayMillis = 60)),
+        exit = fadeOut(tween(160)),
+        modifier = modifier,
+    ) {
+        MusicDock(nav, (mode ?: last[0])?.tab)
+    }
+}
+
+/**
+ * The dock itself: a fade, the floating mini player (only while something is loaded), and the
+ * tab pill in the TRUE centre with the round Search button hanging on the right edge (Iwan's
+ * centred-pill rule). Search is the tab pill's height, 64 dp. [current] null = no tab lit.
+ */
+@Composable
+private fun MusicDock(nav: NavController, current: MainTab?) {
     val state by Playback.player.state.collectAsState()
     val cs = MaterialTheme.colorScheme
-    Box(modifier.fillMaxWidth()) {
+    Box(Modifier.fillMaxWidth()) {
         BottomScrim(Modifier.align(Alignment.BottomCenter), height = if (state.isIdle) 150.dp else 200.dp)
         Column(
             Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding().padding(bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             if (!state.isIdle) MiniPlayer(onOpen = { nav.navigate(NowPlayingRoute) })
-            if (showTabs) {
-                // Tall enough for the 68 dp Search circle; the tab pill (52 + 6 + 6) is 64 dp.
-                BoxWithConstraints(Modifier.fillMaxWidth().padding(horizontal = 12.dp).height(68.dp)) {
+            run {
+                // The tab pill (52 + 6 + 6) and the Search circle are both 64 dp.
+                BoxWithConstraints(Modifier.fillMaxWidth().padding(horizontal = 12.dp).height(SEARCH_SIZE)) {
                     // The pill stays in the true centre, so it may use the width left after Search
                     // and a gap on BOTH sides. Large text or display sizes shrink the tab padding
                     // first and then the text, so the pill never reaches the Search circle.
@@ -118,7 +197,8 @@ fun MusicDock(nav: NavController, current: MainTab?, modifier: Modifier = Modifi
     }
 }
 
-private val SEARCH_SIZE = 68.dp
+/** The Search circle: the same height as the tab pill. */
+private val SEARCH_SIZE = 64.dp
 /** The least space between the tab pill and the Search circle. */
 private val SEARCH_GAP = 8.dp
 private val TAB_PADDING = 14.dp
@@ -229,7 +309,16 @@ fun MiniPlayer(onOpen: () -> Unit, modifier: Modifier = Modifier) {
 }
 
 /** Tabs share one back stack root (Library); switching keeps each tab's place. */
+/** Marks a tab tap, so the page change it starts is instant (no fade); as Files does. */
+object TabSwitch {
+    @Volatile private var at = 0L
+    fun mark() { at = SystemClock.uptimeMillis() }
+    /** True while the transition a tab tap just started is being set up. */
+    fun active(): Boolean = SystemClock.uptimeMillis() - at < 500
+}
+
 fun goTab(nav: NavController, tab: MainTab) {
+    TabSwitch.mark()
     val route: Any = when (tab) {
         MainTab.LIBRARY -> LibraryRoute
         MainTab.PLAYLISTS -> PlaylistsRoute

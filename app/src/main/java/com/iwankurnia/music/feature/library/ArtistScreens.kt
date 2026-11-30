@@ -36,8 +36,6 @@ import com.iwankurnia.music.core.ui.BackButton
 import com.iwankurnia.music.core.ui.DockPadding
 import com.iwankurnia.music.core.ui.EmptyState
 import com.iwankurnia.music.core.ui.ListRow
-import com.iwankurnia.music.core.ui.MainTab
-import com.iwankurnia.music.core.ui.MusicDock
 import com.iwankurnia.music.core.ui.ScreenTitle
 import com.iwankurnia.music.core.ui.SectionCap
 import com.iwankurnia.music.core.ui.formatDuration
@@ -91,7 +89,6 @@ fun ArtistsScreen(nav: NavController) {
             onPick = { l -> firstIndex[l]?.let { scope.launch { list.scrollToItem(it) } } },
             modifier = Modifier.align(Alignment.CenterEnd).padding(top = 300.dp, bottom = DockPadding, end = 2.dp),
         )
-        MusicDock(nav, MainTab.LIBRARY, Modifier.align(Alignment.BottomCenter))
     }
 }
 
@@ -193,7 +190,6 @@ fun ArtistScreen(nav: NavController, name: String) {
                 }
             }
         }
-        MusicDock(nav, MainTab.LIBRARY, Modifier.align(Alignment.BottomCenter))
     }
 }
 
