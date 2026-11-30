@@ -46,9 +46,13 @@ class SessionPlayer(val exo: ExoPlayer) : ForwardingSimpleBasePlayer(exo) {
     private var remoteStartPos = 0L
     private var lastRemotePositionMs = 0L
 
-    var hold = false
+    private var holding = false
+
+    /** Set by the service around the gap between songs; the handlers clear [holding] directly. */
+    var hold: Boolean
+        get() = holding
         set(v) {
-            if (field != v) { field = v; invalidateState() }
+            if (holding != v) { holding = v; invalidateState() }
         }
 
     /** The user pressed play (resume-on-headphones forgets its pause). */
@@ -90,7 +94,7 @@ class SessionPlayer(val exo: ExoPlayer) : ForwardingSimpleBasePlayer(exo) {
             remotePlaying = playWhenReady
             return Futures.immediateVoidFuture()
         }
-        if (hold) { hold = false }
+        holding = false
         if (playWhenReady) {
             onUserPlay?.invoke()
             if (exo.playbackState == Player.STATE_IDLE && exo.mediaItemCount > 0) exo.prepare()
@@ -158,7 +162,7 @@ class SessionPlayer(val exo: ExoPlayer) : ForwardingSimpleBasePlayer(exo) {
 
     override fun handleSetMediaItems(mediaItems: MutableList<MediaItem>, startIndex: Int, startPositionMs: Long): ListenableFuture<*> {
         shuffle = false
-        hold = false
+        holding = false
         ords = MutableList(mediaItems.size) { it.toDouble() }
         return super.handleSetMediaItems(mediaItems, startIndex, startPositionMs)
     }
@@ -234,13 +238,13 @@ class SessionPlayer(val exo: ExoPlayer) : ForwardingSimpleBasePlayer(exo) {
             invalidateState()
             return
         }
-        val wasPlaying = if (old != null) remotePlaying else (exo.playWhenReady || hold)
+        val wasPlaying = if (old != null) remotePlaying else (exo.playWhenReady || holding)
         val pos = if (old != null) runCatching { old.positionMs }.getOrDefault(lastRemotePositionMs) else exo.contentPosition
         if (old != null) {
             old.onEnded = null
             runCatching { old.stop() }
         }
-        hold = false
+        holding = false
         exo.pause()
         if (exo.mediaItemCount > 0) exo.seekTo(pos.coerceAtLeast(0))
         remote = r
@@ -289,5 +293,5 @@ class SessionPlayer(val exo: ExoPlayer) : ForwardingSimpleBasePlayer(exo) {
     }
 
     /** True while something plays, here or on the speaker. */
-    val playingAnywhere: Boolean get() = if (remote != null) remotePlaying else exo.isPlaying || hold
+    val playingAnywhere: Boolean get() = if (remote != null) remotePlaying else exo.isPlaying || holding
 }

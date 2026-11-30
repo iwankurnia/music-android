@@ -264,7 +264,10 @@ private fun VerticalSlider(value: Int, label: String, enabled: Boolean, onChange
     val cs = MaterialTheme.colorScheme
     val min = SoundMath.EQ_MIN_DB
     val max = SoundMath.EQ_MAX_DB
-    fun toValue(y: Float, h: Float): Int = (max - (y / h) * (max - min)).roundToInt().coerceIn(min, max)
+    val thumb = with(androidx.compose.ui.platform.LocalDensity.current) { 10.dp.toPx() }
+    // The thumb's centre travels between [thumb] and h - [thumb], as drawn below.
+    fun toValue(y: Float, h: Float): Int =
+        (max - ((y - thumb) / (h - 2 * thumb).coerceAtLeast(1f)) * (max - min)).roundToInt().coerceIn(min, max)
     val active = cs.primary
     val track = cs.onSurface.copy(alpha = 0.16f)
     Canvas(
