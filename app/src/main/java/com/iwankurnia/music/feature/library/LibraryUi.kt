@@ -345,3 +345,20 @@ fun <T> rememberLive(vararg keys: Any?, query: () -> T): State<T?> {
     val flow = remember(*keys) { Library.live(query) }
     return flow.collectAsStateWithLifecycle(initialValue = null)
 }
+
+/** A 40 dp filter chip as on the boards: the picked one in the accent container. */
+@Composable
+fun FilterChipPill(text: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val cs = MaterialTheme.colorScheme
+    Surface(
+        onClick = onClick,
+        shape = CircleShape,
+        color = if (selected) cs.primaryContainer else cs.surfaceContainerHigh,
+        contentColor = if (selected) cs.onPrimaryContainer else cs.onSurfaceVariant,
+        modifier = modifier.height(40.dp),
+    ) {
+        Box(Modifier.padding(horizontal = 14.dp), contentAlignment = Alignment.Center) {
+            Text(text, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+        }
+    }
+}
