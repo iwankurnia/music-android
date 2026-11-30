@@ -113,7 +113,8 @@ object LibraryScanner {
         context.contentResolver.query(
             MediaStore.Audio.Media.getContentUri(v.volumeName),
             arrayOf(MediaStore.Audio.Media.RELATIVE_PATH),
-            "${MediaStore.Audio.Media.IS_MUSIC} != 0", null, null,
+            // Counted like the scan with "Skip short files" on (the default), so Welcome's numbers match.
+            "${MediaStore.Audio.Media.IS_MUSIC} != 0 AND ${MediaStore.Audio.Media.DURATION} >= ${LibraryRules.SHORT_FILE_MS}", null, null,
         )?.use { c -> buildList { while (c.moveToNext()) add(c.getString(0) ?: "") } } ?: emptyList()
     }.getOrDefault(emptyList())
 

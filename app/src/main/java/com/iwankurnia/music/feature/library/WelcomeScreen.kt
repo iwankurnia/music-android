@@ -127,6 +127,27 @@ fun WelcomeScreen(nav: NavController) {
     // "Building your library": the scan runs in the app's scope; this only watches it.
     val scan by ScanRegistry.state.collectAsStateWithLifecycle()
     var startedAt by rememberSaveable { mutableLongStateOf(0L) }
+
+    // Step 2's Continue: save the choices, then scan.
+    val startScan: () -> Unit = {
+        val list = sources.value.orEmpty()
+        scope.launch {
+            SettingsStore.update(context) { s ->
+                val local = list.filter { it.kind != SourceKind.NAS }
+                val roots = local.map { LibraryRules.exclusionKey(it.kind, it.sourceId, "") }.toSet()
+                val off = local.filter { on[it.id] == false }.map { LibraryRules.exclusionKey(it.kind, it.sourceId, "") }
+                val nas = list.filter { it.kind == SourceKind.NAS && on[it.id] != false }.map { it.sourceId }.toSet()
+                s.copy(
+                    excludedFolders = (s.excludedFolders - roots) + off,
+                    nasLocations = if (list.any { it.kind == SourceKind.NAS }) nas else s.nasLocations,
+                )
+            }
+            startedAt = System.currentTimeMillis()
+            step = 2
+            LibraryModule.scanNow(context)
+        }
+    }
+    val localNetwork = com.iwankurnia.music.feature.sources.ui.rememberLocalNetworkAccess(onResult = { startScan() })
     val overview by rememberLive { LibraryRepo.overview() }
     val settings by SettingsStore.flow(context).collectAsStateWithLifecycle(initialValue = AppSettings())
     val finished = startedAt > 0 && !scan.running && scan.finishedAt >= startedAt
@@ -196,22 +217,10 @@ fun WelcomeScreen(nav: NavController) {
                     enabled = true,
                 )
                 1 -> BigPill("Continue", null, cs.primary, cs.onPrimary, height = 56.dp, onClick = {
-                    val list = sources.value.orEmpty()
-                    scope.launch {
-                        SettingsStore.update(context) { s ->
-                            val local = list.filter { it.kind != SourceKind.NAS }
-                            val roots = local.map { LibraryRules.exclusionKey(it.kind, it.sourceId, "") }.toSet()
-                            val off = local.filter { on[it.id] == false }.map { LibraryRules.exclusionKey(it.kind, it.sourceId, "") }
-                            val nas = list.filter { it.kind == SourceKind.NAS && on[it.id] != false }.map { it.sourceId }.toSet()
-                            s.copy(
-                                excludedFolders = (s.excludedFolders - roots) + off,
-                                nasLocations = if (list.any { it.kind == SourceKind.NAS }) nas else s.nasLocations,
-                            )
-                        }
-                        startedAt = System.currentTimeMillis()
-                        step = 2
-                        LibraryModule.scanNow(context)
-                    }
+                    // Android 17 asks before an app may reach the home network: ask now, while the
+                    // shares are on screen, so the scan can read them (Music carries on either way).
+                    val wantsNas = sources.value.orEmpty().any { it.kind == SourceKind.NAS && on[it.id] != false }
+                    if (wantsNas && !localNetwork.granted) localNetwork.request() else startScan()
                 })
                 else -> BigPill(
                     if (finished) "Open library" else "Start listening", null, cs.primary, cs.onPrimary, height = 56.dp,
