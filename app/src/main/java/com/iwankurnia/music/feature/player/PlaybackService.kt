@@ -149,8 +149,9 @@ class PlaybackService : MediaLibraryService() {
     }
 
     override fun onDestroy() {
-        saveNow()
-        finishPlay(reachedEnd = false)
+        // Written here and now: the scope is cancelled below.
+        saveNow(sync = true)
+        finishPlay(reachedEnd = false, sync = true)
         audio.unregisterAudioDeviceCallback(devices)
         scope.cancel()
         sound.release()
@@ -324,14 +325,15 @@ class PlaybackService : MediaLibraryService() {
         logLastTick = SystemClock.elapsedRealtime()
     }
 
-    private fun finishPlay(reachedEnd: Boolean) {
+    private fun finishPlay(reachedEnd: Boolean, sync: Boolean = false) {
         val s = logSong ?: return
         logSong = null
         val played = logPlayedMs
         logPlayedMs = 0
         if (!PlayRules.shouldRecord(played, reachedEnd)) return
         val o = PlayRules.classify(played, s.durationMs, reachedEnd)
-        scope.launch(Dispatchers.IO) { runCatching { Library.recordPlay(s.id, played, o.completed, o.skipped) } }
+        val write = { runCatching { Library.recordPlay(s.id, played, o.completed, o.skipped) } }
+        if (sync) write() else scope.launch(Dispatchers.IO) { write() }
     }
 
     // ---- Keep playing ----
@@ -409,7 +411,7 @@ class PlaybackService : MediaLibraryService() {
         saveJob = scope.launch { delay(800); saveNow() }
     }
 
-    private fun saveNow() {
+    private fun saveNow(sync: Boolean = false) {
         if (!restored || !::exo.isInitialized) return
         lastSaveAt = SystemClock.elapsedRealtime()
         val n = exo.mediaItemCount
@@ -423,7 +425,7 @@ class PlaybackService : MediaLibraryService() {
             positionMs = exo.contentPosition.coerceAtLeast(0), shuffle = player.shuffle, repeat = exo.repeatMode,
             label = exo.playlistMetadata.title?.toString() ?: "",
         )
-        scope.launch(Dispatchers.IO) { store.save(q) }
+        if (sync) store.save(q) else scope.launch(Dispatchers.IO) { store.save(q) }
     }
 
     private suspend fun restore() {

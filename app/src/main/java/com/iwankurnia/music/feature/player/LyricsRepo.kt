@@ -48,9 +48,8 @@ object LyricsRepo {
     private val json = Json { ignoreUnknownKeys = true }
     private const val NOT_FOUND_TTL = 7L * 24 * 3_600_000
 
-    init {
-        Logger.getLogger("org.jaudiotagger").level = Level.OFF
-    }
+    /** Held so the logging system keeps the level (it only holds loggers weakly). */
+    private val quiet: Logger = Logger.getLogger("org.jaudiotagger").apply { level = Level.OFF }
 
     suspend fun load(context: Context, song: Song, allowOnline: Boolean): LoadedLyrics? = withContext(Dispatchers.IO) {
         lrcFile(context, song)?.let { return@withContext LoadedLyrics(Lrc.parse(it), LyricsSource.LRC_FILE) }
