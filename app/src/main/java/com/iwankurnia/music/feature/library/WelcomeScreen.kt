@@ -10,6 +10,7 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.animateContentSize
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -19,8 +20,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
@@ -48,10 +49,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -62,6 +63,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
+import com.iwankurnia.music.R
 import com.iwankurnia.music.core.data.AppSettings
 import com.iwankurnia.music.core.data.NasSource
 import com.iwankurnia.music.core.data.ScanRegistry
@@ -364,21 +366,27 @@ private fun StepDots(step: Int) {
     }
 }
 
-/** The app's mark from the icon board: a record, its label, a tone arm, on pale lilac. */
+/**
+ * The app's mark, drawn from the launcher icon itself: its white background in a circle with the
+ * adaptive foreground on top. The foreground is 108 dp with the visible part in the middle 72 dp,
+ * so it is laid out at 108 dp and the circle crops it, as a launcher mask would.
+ */
 @Composable
 private fun AppMark() {
     Box(
         Modifier
             .padding(start = 4.dp)
             .size(72.dp)
-            .clip(RoundedCornerShape(24.dp))
-            .background(Color(0xFFF1EBFF))
+            .clip(CircleShape)
+            .background(Color.White)
             .semantics { contentDescription = "Music icon" },
+        contentAlignment = Alignment.Center,
     ) {
-        Box(Modifier.offset(13.dp, 17.dp).size(40.dp).clip(CircleShape).background(Color(0xFFFF8A5C)))
-        Box(Modifier.offset(27.dp, 31.dp).size(12.dp).clip(CircleShape).background(Color(0xFFFFB3CF)))
-        Box(Modifier.offset(48.dp, 16.dp).size(width = 5.dp, height = 34.dp).clip(RoundedCornerShape(3.dp)).background(Color(0xFFFFD46B)))
-        Box(Modifier.offset(39.dp, 44.dp).size(width = 15.dp, height = 12.dp).rotate(-22f).clip(RoundedCornerShape(7.dp)).background(Color(0xFFFFD46B)))
+        Image(
+            painter = painterResource(R.drawable.ic_launcher_foreground),
+            contentDescription = null,
+            modifier = Modifier.requiredSize(108.dp),
+        )
     }
 }
 
