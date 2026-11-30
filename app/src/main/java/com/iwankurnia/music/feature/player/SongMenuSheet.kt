@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -231,7 +232,9 @@ private fun MenuRow(title: String, small: String?, modifier: Modifier = Modifier
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         Text(title, fontSize = 16.sp, fontWeight = FontWeight.Medium, color = if (danger) cs.error else cs.onSurface, modifier = Modifier.weight(1f))
-        if (small != null) Text(small, fontSize = 13.sp, color = cs.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+        // The value hugs the right edge and only takes the room it needs (at most 180 dp), so the
+        // title keeps the rest instead of half the row.
+        if (small != null) Text(small, fontSize = 13.sp, color = cs.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = androidx.compose.ui.text.style.TextAlign.End, modifier = Modifier.widthIn(max = 180.dp))
     }
 }
 
