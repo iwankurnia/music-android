@@ -36,6 +36,10 @@ def png(w, h, c1, c2, c3):
                 a, b, f = c1, c2, t * 2
             else:
                 a, b, f = c2, c3, (t - 0.5) * 2
+            # A white disc in the middle: real covers must not look like the app's gradient fallback.
+            if (x - w / 2) ** 2 + (y - h / 2) ** 2 < (w / 5) ** 2:
+                row += bytes((255, 255, 255))
+                continue
             row += bytes(int(a[i] + (b[i] - a[i]) * f) for i in range(3))
         rows.append(bytes(row))
     raw = zlib.compress(b"".join(rows), 9)

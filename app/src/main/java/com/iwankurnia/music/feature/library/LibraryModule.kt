@@ -40,7 +40,9 @@ object LibraryModule {
 
     @OptIn(FlowPreview::class)
     fun install(app: Application) {
-        ScanRegistry.fullScan = { ctx -> fullScan(ctx.applicationContext) }
+        // Runs in the module's own scope: leaving the screen that asked (Settings' "Scan again")
+        // only stops the waiting, never the scan.
+        ScanRegistry.fullScan = { ctx -> scope.launch { fullScan(ctx.applicationContext) }.join() }
 
         val observer = object : ContentObserver(Handler(Looper.getMainLooper())) {
             override fun onChange(selfChange: Boolean) { mediaChanges.tryEmit(Unit) }

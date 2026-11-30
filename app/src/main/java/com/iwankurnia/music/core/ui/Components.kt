@@ -73,7 +73,7 @@ import kotlin.math.sin
 
 /*
  * The shared building blocks. Rules that hold everywhere (from the design canvas and Iwan):
- * - every button is a full pill or a circle, at least 44 dp;
+ * - every button is a full pill or a circle, at least 52 dp (PILL_HEIGHT); chips and segments 40 dp;
  * - a pill that groups tabs or buttons sits in the true centre of the screen; a lone round button
  *   that goes with it hangs on the edge (use a Box with Alignment.Center / CenterEnd, never a Row);
  * - colours come from MaterialTheme (system dynamic colour), and every container colour is used
@@ -102,7 +102,14 @@ class CookieShape(private val lobes: Int = 9, private val depth: Float = 0.08f) 
 
 val Cookie9 = CookieShape(9)
 
-/** Round tonal icon button, 44 dp, the app's standard small action. */
+/**
+ * Height of every text pill button and small round icon button (Iwan, 2026-11-30: "make all pil
+ * more rounded than oval, it's too thin I think"; was 44 dp). Same value as Files and Gallery.
+ * Floating bars that hold them add 6 dp all round (64 dp).
+ */
+val PILL_HEIGHT = 52.dp
+
+/** Round tonal icon button, [PILL_HEIGHT], the app's standard small action. */
 @Composable
 fun RoundIconButton(
     icon: ImageVector,
@@ -111,7 +118,7 @@ fun RoundIconButton(
     modifier: Modifier = Modifier,
     container: Color = MaterialTheme.colorScheme.surfaceContainerHigh,
     content: Color = MaterialTheme.colorScheme.onSurface,
-    size: Dp = 44.dp,
+    size: Dp = PILL_HEIGHT,
     enabled: Boolean = true,
 ) {
     IconButton(
@@ -136,7 +143,7 @@ fun CloseButton(onClick: () -> Unit, modifier: Modifier = Modifier, description:
 enum class PillStyle { TONAL, ACCENT, CONTAINER, DANGER }
 
 /**
- * A full pill button. [big] = 56 dp (primary actions at the bottom), else 44 dp.
+ * A full pill button. [big] = 56 dp (primary actions at the bottom), else [PILL_HEIGHT].
  * ACCENT = primary/onPrimary, CONTAINER = primaryContainer, DANGER = errorContainer.
  */
 @Composable
@@ -162,10 +169,10 @@ fun PillButton(
         shape = CircleShape,
         color = if (enabled) bg else bg.copy(alpha = 0.5f),
         contentColor = if (enabled) fg else fg.copy(alpha = 0.5f),
-        modifier = modifier.heightIn(min = if (big) 56.dp else 44.dp),
+        modifier = modifier.heightIn(min = if (big) 56.dp else PILL_HEIGHT),
     ) {
         Row(
-            Modifier.padding(horizontal = if (big) 22.dp else 18.dp, vertical = 8.dp).defaultMinSize(minHeight = if (big) 40.dp else 28.dp),
+            Modifier.padding(horizontal = if (big) 22.dp else 20.dp, vertical = 8.dp).defaultMinSize(minHeight = if (big) 40.dp else PILL_HEIGHT - 16.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
             verticalAlignment = Alignment.CenterVertically,
         ) {

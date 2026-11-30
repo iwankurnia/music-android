@@ -142,7 +142,7 @@ fun SongsScreen(nav: NavController, startSelecting: Boolean) {
                     PlayShufflePills(
                         onPlay = { Playback.player.playSongs(all, 0, false, "Songs"); nav.navigate(NowPlayingRoute) },
                         onShuffle = { Playback.player.playSongs(all, 0, true, "Songs"); nav.navigate(NowPlayingRoute) },
-                        playLabel = "Play all", shuffleLabel = "Shuffle all", height = 44.dp,
+                        playLabel = "Play all", shuffleLabel = "Shuffle all", height = 52.dp,
                         modifier = Modifier.padding(bottom = 16.dp),
                     )
                 }

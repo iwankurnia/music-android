@@ -103,7 +103,7 @@ fun RowAction(
         shape = CircleShape,
         color = container,
         contentColor = content,
-        modifier = Modifier.size(44.dp),
+        modifier = Modifier.size(52.dp),
     ) {
         Box(contentAlignment = Alignment.Center) {
             if (progress != null) {

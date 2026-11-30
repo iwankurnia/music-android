@@ -68,7 +68,8 @@ fun MusicDock(nav: NavController, current: MainTab?, modifier: Modifier = Modifi
         ) {
             if (!state.isIdle) MiniPlayer(onOpen = { nav.navigate(NowPlayingRoute) })
             if (showTabs) {
-                Box(Modifier.fillMaxWidth().padding(horizontal = 12.dp).height(64.dp)) {
+                // Tall enough for the 68 dp Search circle; the tab pill (52 + 6 + 6) is 64 dp.
+                Box(Modifier.fillMaxWidth().padding(horizontal = 12.dp).height(68.dp)) {
                     FloatingPill(Modifier.align(Alignment.Center)) {
                         MainTab.entries.forEach { tab ->
                             val on = tab == current
@@ -77,9 +78,9 @@ fun MusicDock(nav: NavController, current: MainTab?, modifier: Modifier = Modifi
                                 shape = CircleShape,
                                 color = if (on) cs.primaryContainer else Color.Transparent,
                                 contentColor = if (on) cs.onPrimaryContainer else cs.onSurfaceVariant,
-                                modifier = Modifier.height(44.dp).semantics { role = Role.Tab; selected = on },
+                                modifier = Modifier.height(PILL_HEIGHT).semantics { role = Role.Tab; selected = on },
                             ) {
-                                Box(Modifier.padding(horizontal = 15.dp), contentAlignment = Alignment.Center) {
+                                Box(Modifier.padding(horizontal = 14.dp), contentAlignment = Alignment.Center) {
                                     Text(tab.label, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                                 }
                             }
@@ -90,7 +91,7 @@ fun MusicDock(nav: NavController, current: MainTab?, modifier: Modifier = Modifi
                         shape = CircleShape,
                         color = cs.primary,
                         contentColor = cs.onPrimary,
-                        modifier = Modifier.align(Alignment.CenterEnd).size(60.dp).shadow(10.dp, CircleShape, clip = false),
+                        modifier = Modifier.align(Alignment.CenterEnd).size(68.dp).shadow(10.dp, CircleShape, clip = false),
                     ) {
                         Box(contentAlignment = Alignment.Center) { Icon(Icons.Rounded.Search, contentDescription = "Search", modifier = Modifier.size(26.dp)) }
                     }
@@ -136,13 +137,13 @@ fun MiniPlayer(onOpen: () -> Unit, modifier: Modifier = Modifier) {
                         Text(sub, fontSize = 13.sp, color = cs.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
-                Surface(onClick = { player.playPause() }, shape = CircleShape, color = cs.primary, contentColor = cs.onPrimary, modifier = Modifier.size(44.dp)) {
+                Surface(onClick = { player.playPause() }, shape = CircleShape, color = cs.primary, contentColor = cs.onPrimary, modifier = Modifier.size(PILL_HEIGHT)) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(if (state.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, if (state.isPlaying) "Pause" else "Play")
                     }
                 }
                 if (state.song != null) {
-                    Surface(onClick = { player.next() }, shape = CircleShape, color = Color.Transparent, contentColor = cs.onSurface, modifier = Modifier.size(44.dp)) {
+                    Surface(onClick = { player.next() }, shape = CircleShape, color = Color.Transparent, contentColor = cs.onSurface, modifier = Modifier.size(PILL_HEIGHT)) {
                         Box(contentAlignment = Alignment.Center) { Icon(Icons.Rounded.SkipNext, "Next song") }
                     }
                 }

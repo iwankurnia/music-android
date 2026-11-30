@@ -176,7 +176,7 @@ fun PlaylistScreen(nav: NavController, id: Long) {
                                     shape = CircleShape,
                                     color = if (on) cs.primaryContainer else cs.surfaceContainerHigh,
                                     contentColor = if (on) cs.onPrimaryContainer else cs.onSurface,
-                                    modifier = Modifier.size(44.dp).semantics {
+                                    modifier = Modifier.size(52.dp).semantics {
                                         role = Role.Switch
                                         contentDescription = "Keep downloaded"
                                         stateDescription = if (on) "On" else "Off"

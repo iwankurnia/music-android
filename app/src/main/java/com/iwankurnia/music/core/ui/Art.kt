@@ -5,7 +5,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.Modifier
@@ -16,6 +18,9 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import coil3.request.ImageRequest
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import java.io.File
 import kotlin.math.abs
 
@@ -33,18 +38,27 @@ fun CoverArt(
 ) {
     val context = LocalContext.current
     val remote = !artPath.isNullOrBlank() && artPath.startsWith("http")
-    // Web images (station logos) go through the sources track's file cache: the art loader only reads files.
-    val file by produceState<File?>(if (remote || artPath.isNullOrBlank()) null else File(artPath), artPath) {
-        value = when {
-            artPath.isNullOrBlank() -> null
-            remote -> runCatching { RemoteArt.cached(context.applicationContext, artPath) }.getOrNull()
-            else -> File(artPath)
+    // Rescans and the tag editor rewrite an album's art at the same path, so the picture is looked
+    // up again after every library change and cached under its path plus modified time.
+    val tick by com.iwankurnia.music.core.data.Library.ticks.collectAsState()
+    val art by produceState<Pair<File, Long>?>(null, artPath, tick) {
+        value = withContext(Dispatchers.IO) {
+            val f = when {
+                artPath.isNullOrBlank() -> null
+                // Web images (station logos) go through the sources track's file cache: the art loader only reads files.
+                remote -> runCatching { RemoteArt.cached(context.applicationContext, artPath) }.getOrNull()
+                else -> File(artPath)
+            }
+            f?.lastModified()?.takeIf { it > 0 }?.let { f to it }
         }
     }
     Box(modifier.clip(shape).background(fallbackBrush(seed))) {
-        if (file != null) {
+        art?.let { (f, stamp) ->
+            val request = remember(f, stamp) {
+                ImageRequest.Builder(context).data(f).memoryCacheKey("${f.path}@$stamp").build()
+            }
             AsyncImage(
-                model = file,
+                model = request,
                 contentDescription = contentDescription,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize(),

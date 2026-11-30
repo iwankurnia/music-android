@@ -256,12 +256,11 @@ object NasScanner : ExtraScanner {
             val artist = tags.artist.ifBlank { tags.albumArtist.ifBlank { ScanRules.artistFromFolder(folder) } }
             val key = ScanRules.albumKey(tags.albumArtist, artist, album)
             val art = TagReader.artFile(artDir, key)
-            // Every new song of an album without art is tried (the reader is open already); the
-            // unchanged songs below only look once per album, as that means opening the file.
-            if (!art.isFile && key.isNotEmpty()) {
-                findArt(client, f, reader, art)
-                artTried += key
-            }
+            // A new or changed file refreshes its album's art once per scan (a changed cover must
+            // replace the old one), and every song of an album still without art is tried (the
+            // reader is open already). Unchanged songs only look once per album, as that means
+            // opening the file. Art set by hand stays when the file has no picture of its own.
+            if (key.isNotEmpty() && (artTried.add(key) || !art.isFile)) findArt(client, f, reader, art)
             return Song(
                 id = 0, uri = uri, source = SourceKind.NAS, sourceId = share.id, folder = folder, fileName = f.entry.name,
                 title = title, artist = artist, album = album, albumArtist = tags.albumArtist, albumKey = key, genre = tags.genre,

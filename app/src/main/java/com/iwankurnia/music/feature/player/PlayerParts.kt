@@ -137,7 +137,7 @@ fun PlayerBackdrop(artPath: String?, modifier: Modifier = Modifier, content: @Co
 
 /** A round glass button (44 dp by default) over the backdrop. */
 @Composable
-fun GlassCircle(icon: ImageVector, description: String, onClick: () -> Unit, modifier: Modifier = Modifier, size: Dp = 44.dp, iconSize: Dp = 22.dp, enabled: Boolean = true) {
+fun GlassCircle(icon: ImageVector, description: String, onClick: () -> Unit, modifier: Modifier = Modifier, size: Dp = 52.dp, iconSize: Dp = 22.dp, enabled: Boolean = true) {
     val cs = MaterialTheme.colorScheme
     Surface(
         onClick = onClick, enabled = enabled, shape = CircleShape, color = glass(),

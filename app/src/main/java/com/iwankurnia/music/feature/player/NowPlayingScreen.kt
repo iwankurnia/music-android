@@ -195,7 +195,7 @@ private fun TopRow(nav: NavController, sourceLabel: String, radio: Boolean, albu
     val cs = MaterialTheme.colorScheme
     var menu by remember { mutableStateOf(false) }
     val context = LocalContext.current
-    Box(Modifier.fillMaxWidth().padding(horizontal = 12.dp).height(44.dp)) {
+    Box(Modifier.fillMaxWidth().padding(horizontal = 12.dp).height(52.dp)) {
         GlassCircle(Icons.Rounded.ExpandMore, "Close Now Playing", { nav.popBackStack() }, Modifier.align(Alignment.CenterStart))
         val label = sourceLabel.ifBlank { if (radio) "Radio" else "Library" }
         Surface(
@@ -206,7 +206,7 @@ private fun TopRow(nav: NavController, sourceLabel: String, radio: Boolean, albu
                 }
             },
             shape = CircleShape, color = glass(), contentColor = cs.onSurface,
-            modifier = Modifier.align(Alignment.Center).height(40.dp).padding(horizontal = 56.dp).semantics { contentDescription = "Playing from $label" },
+            modifier = Modifier.align(Alignment.Center).height(52.dp).padding(horizontal = 56.dp).semantics { contentDescription = "Playing from $label" },
         ) {
             Row(Modifier.padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Icon(if (radio) Icons.Rounded.Radio else Icons.Rounded.Album, null, Modifier.size(16.dp))
@@ -260,7 +260,7 @@ private fun TitleRow(title: String, subtitle: String, songId: Long?, stationId: 
                 shape = CircleShape,
                 color = if (fav) cs.primaryContainer else glass(),
                 contentColor = if (fav) cs.onPrimaryContainer else cs.onSurfaceVariant,
-                modifier = Modifier.size(44.dp).semantics { stateDescription = if (fav) "In favourites" else "Not in favourites" },
+                modifier = Modifier.size(52.dp).semantics { stateDescription = if (fav) "In favourites" else "Not in favourites" },
             ) {
                 Box(contentAlignment = Alignment.Center) { Icon(if (fav) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder, "Favourite", Modifier.size(22.dp)) }
             }
@@ -364,7 +364,7 @@ private fun ToggleCircle(icon: ImageVector, label: String, on: Boolean, onClick:
         onClick = onClick, shape = CircleShape,
         color = if (on) cs.primaryContainer else Color.Transparent,
         contentColor = if (on) cs.onPrimaryContainer else cs.onSurfaceVariant,
-        modifier = Modifier.size(44.dp).semantics { contentDescription = label; stateDescription = if (on) "On" else "Off" },
+        modifier = Modifier.size(52.dp).semantics { contentDescription = label; stateDescription = if (on) "On" else "Off" },
     ) {
         Box(contentAlignment = Alignment.Center) { Icon(icon, null, Modifier.size(22.dp)) }
     }
