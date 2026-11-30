@@ -2,6 +2,9 @@ package com.iwankurnia.music.feature.sources
 
 import android.app.Application
 import android.content.Context
+import androidx.lifecycle.DefaultLifecycleObserver
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.ProcessLifecycleOwner
 import com.iwankurnia.music.core.data.Hooks
 import com.iwankurnia.music.core.data.Library
 import com.iwankurnia.music.core.data.NasSource
@@ -46,6 +49,7 @@ object SourcesModule {
         Hooks.downloadedFile = { id -> Downloads.fileFor(id) }
         Hooks.openNas = { _, uri -> openNas(uri) }
         Hooks.writeNas = { _, uri, file -> writeNas(uri, file) }
+        com.iwankurnia.music.core.ui.RemoteArt.cached = { ctx, url -> com.iwankurnia.music.feature.sources.radio.Favicons.get(ctx, url) }
         Hooks.nasName = { id -> FilesShares.find(id)?.name ?: SourcesPrefs.name(app, id) }
         ScanRegistry.nasSources = { ctx -> nasSources(ctx) }
 
@@ -58,10 +62,16 @@ object SourcesModule {
             FilesShares.status.collect { s -> if (s is SharesStatus.Ready) NasClients.prune(s.shares.map { it.id }.toSet()) }
         }
 
-        // Downloads start again when a usable network comes back.
+        // Downloads start again when a usable network comes back (while Music is open: Android 12+
+        // refuses a foreground service started from the background), and whenever Music comes back
+        // to the foreground, which also covers the first start.
         NetworkWatch.onChange = { Downloads.kick(app) }
         NetworkWatch.register(app)
-        scope.launch { Downloads.kick(app) }
+        ProcessLifecycleOwner.get().lifecycle.addObserver(object : DefaultLifecycleObserver {
+            override fun onStart(owner: LifecycleOwner) {
+                scope.launch { Downloads.kick(app) }
+            }
+        })
 
         // "Keep playlists in sync": after library changes settle, queue new songs of kept playlists.
         scope.launch {

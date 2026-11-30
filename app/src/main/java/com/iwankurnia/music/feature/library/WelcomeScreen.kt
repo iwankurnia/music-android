@@ -75,6 +75,7 @@ import com.iwankurnia.music.core.ui.ScreenTitle
 import com.iwankurnia.music.core.ui.SwitchRow
 import com.iwankurnia.music.core.ui.ThinBar
 import com.iwankurnia.music.core.ui.formatCount
+import com.iwankurnia.music.feature.sources.shares.NasInclusion
 import com.iwankurnia.music.nav.LibraryRoute
 import com.iwankurnia.music.nav.WelcomeRoute
 import kotlinx.coroutines.Dispatchers
@@ -117,7 +118,7 @@ fun WelcomeScreen(nav: NavController) {
         val list = withContext(Dispatchers.IO) { loadSources(context, audio) }
         list.forEach { s ->
             if (s.id !in on) on[s.id] = when (s.kind) {
-                SourceKind.NAS -> settings.nasLocations.isEmpty() || s.sourceId in settings.nasLocations
+                SourceKind.NAS -> NasInclusion.isOn(settings, s.sourceId)
                 else -> !LibraryRules.isSourceOff(settings.excludedFolders, s.kind, s.sourceId)
             }
         }
@@ -136,11 +137,14 @@ fun WelcomeScreen(nav: NavController) {
                 val local = list.filter { it.kind != SourceKind.NAS }
                 val roots = local.map { LibraryRules.exclusionKey(it.kind, it.sourceId, "") }.toSet()
                 val off = local.filter { on[it.id] == false }.map { LibraryRules.exclusionKey(it.kind, it.sourceId, "") }
-                val nas = list.filter { it.kind == SourceKind.NAS && on[it.id] != false }.map { it.sourceId }.toSet()
-                s.copy(
+                // Shares: the ones left on are listed, and each one switched off gets NasInclusion's
+                // off marker (an emptied nasLocations alone would read as "all shares on").
+                val shares = list.filter { it.kind == SourceKind.NAS }
+                val base = s.copy(
                     excludedFolders = (s.excludedFolders - roots) + off,
-                    nasLocations = if (list.any { it.kind == SourceKind.NAS }) nas else s.nasLocations,
+                    nasLocations = if (shares.isEmpty()) s.nasLocations else shares.filter { on[it.id] != false }.map { it.sourceId }.toSet(),
                 )
+                shares.fold(base) { acc, share -> NasInclusion.set(acc, share.sourceId, on[share.id] != false) }
             }
             startedAt = System.currentTimeMillis()
             step = 2

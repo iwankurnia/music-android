@@ -37,6 +37,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -183,9 +184,14 @@ fun PlayerSheet(
     }
     val sheet = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val scope = rememberCoroutineScope()
-    val close: () -> Unit = { scope.launch { sheet.hide() }.invokeOnCompletion { onDismiss() } }
+    // close() and the sheet's own dismiss can both fire for one closing; onDismiss pops the back
+    // stack, so it runs once or it would pop the page underneath too.
+    val dismissed = remember { java.util.concurrent.atomic.AtomicBoolean(false) }
+    val latestDismiss by rememberUpdatedState(onDismiss)
+    val dismissOnce: () -> Unit = { if (dismissed.compareAndSet(false, true)) latestDismiss() }
+    val close: () -> Unit = { scope.launch { sheet.hide() }.invokeOnCompletion { dismissOnce() } }
     ModalBottomSheet(
-        onDismissRequest = onDismiss,
+        onDismissRequest = dismissOnce,
         sheetState = sheet,
         containerColor = Color.Transparent,
         contentColor = cs.onSurface,

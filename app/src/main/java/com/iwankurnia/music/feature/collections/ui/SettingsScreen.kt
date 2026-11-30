@@ -57,6 +57,7 @@ import com.iwankurnia.music.core.ui.SwitchRow
 import com.iwankurnia.music.core.ui.ThinBar
 import com.iwankurnia.music.core.ui.formatCount
 import com.iwankurnia.music.core.ui.parallaxTitle
+import com.iwankurnia.music.feature.sources.shares.NasInclusion
 import com.iwankurnia.music.nav.FoldersRoute
 import com.iwankurnia.music.nav.NetworkRoute
 import com.iwankurnia.music.nav.SoundRoute
@@ -113,7 +114,8 @@ fun SettingsScreen(nav: NavController) {
                 )
             }
             item {
-                val names = s.nasLocations.map { Hooks.nasName(it) ?: "a share" }
+                // Listed shares that are still on (a share switched off keeps its id but gains a marker).
+                val names = s.nasLocations.filter { NasInclusion.isOn(s, it) }.map { Hooks.nasName(it) ?: "a share" }
                 ListRow(
                     "Network shares",
                     subtitle = "From Files · " + when (names.size) {

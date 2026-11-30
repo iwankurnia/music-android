@@ -1,9 +1,12 @@
 package com.iwankurnia.music.feature.sources.downloads
 
+import android.app.ForegroundServiceStartNotAllowedException
 import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
 import android.os.StatFs
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.ProcessLifecycleOwner
 import com.iwankurnia.music.core.data.Library
 import com.iwankurnia.music.core.data.SettingsStore
 import com.iwankurnia.music.core.model.NasUri
@@ -154,12 +157,17 @@ object Downloads {
         val app = context.applicationContext
         scope.launch {
             val nas = songs.filter { it.source == SourceKind.NAS && NasUri.isNas(it.uri) }
-            Library.db.beginTransaction()
-            try {
-                nas.forEach { s -> apply(s.id, DlEvent.ENQUEUE) { put("total", s.size) } }
-                Library.db.setTransactionSuccessful()
-            } finally {
-                Library.db.endTransaction()
+            // Same lock order as the service: this object's lock (the one [apply] takes) first, then
+            // the database's write connection. Opening the transaction first deadlocked with a
+            // service thread inside [apply] waiting for that connection.
+            synchronized(this@Downloads) {
+                Library.db.beginTransaction()
+                try {
+                    nas.forEach { s -> apply(s.id, DlEvent.ENQUEUE) { put("total", s.size) } }
+                    Library.db.setTransactionSuccessful()
+                } finally {
+                    Library.db.endTransaction()
+                }
             }
             if (nas.isNotEmpty()) kick(app)
         }
@@ -250,12 +258,26 @@ object Downloads {
         return "$songId.$ext"
     }
 
-    /** Starts the service when something is queued (quietly does nothing when Android won't allow it now). */
+    /**
+     * Starts the service when something is queued. Android 12+ only lets an app start a foreground
+     * service while it is in the foreground, so in the background the queue simply waits: it carries
+     * on the next time Music is open (SourcesModule kicks again on every return to the foreground).
+     */
     fun kick(context: Context) {
+        if (!inForeground()) return
         if (queuedCount() == 0) return
         val i = Intent(context, DownloadService::class.java)
-        runCatching { context.startForegroundService(i) }
+        try {
+            context.startForegroundService(i)
+        } catch (e: ForegroundServiceStartNotAllowedException) {
+            // Went to the background in between: the queue waits for the next start.
+        } catch (e: Exception) {
+            // Nothing else to do here either; the rows stay queued.
+        }
     }
+
+    private fun inForeground(): Boolean =
+        runCatching { ProcessLifecycleOwner.get().lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED) }.getOrDefault(false)
 
     // ---- read by the Downloaded screen ----
 

@@ -203,6 +203,9 @@ object FilesShares {
             SharesStatus.Failed("Files won't share its logins with this copy of Music. Install Music and Files from the same place, so they're signed alike.")
         } catch (e: IllegalArgumentException) {
             SharesStatus.TooOld
+        } catch (e: Exception) {
+            // Anything else the provider throws (a dead process, a bad row): never crash a refresh.
+            SharesStatus.Failed("Files didn't answer. Open Files once, then come back.")
         }
     }
 

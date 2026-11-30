@@ -125,7 +125,8 @@ object LibraryScanner {
         val modifiedMs: Long, val addedMs: Long, val bitrate: Int, val relativePath: String, val displayName: String, val data: String?,
     )
 
-    private fun query(context: Context, v: LocalVolume): List<Row> {
+    /** The volume's music rows; null when MediaStore gave no answer (no cursor). */
+    private fun query(context: Context, v: LocalVolume): List<Row>? {
         val projection = arrayOf(
             MediaStore.Audio.Media._ID, MediaStore.Audio.Media.TITLE, MediaStore.Audio.Media.ARTIST,
             MediaStore.Audio.Media.ALBUM, MediaStore.Audio.Media.ALBUM_ARTIST, MediaStore.Audio.Media.GENRE,
@@ -142,13 +143,16 @@ object LibraryScanner {
                 while (c.moveToNext()) {
                     val track = c.getInt(7)
                     val name = c.getString(16) ?: ""
+                    val artist = LibraryRules.clean(c.getString(2))
+                    val albumArtist = LibraryRules.clean(c.getString(4))
+                    val relativePath = c.getString(15) ?: ""
                     add(
                         Row(
                             id = c.getLong(0),
                             title = LibraryRules.clean(c.getString(1)).ifEmpty { LibraryRules.baseName(name) },
-                            artist = LibraryRules.clean(c.getString(2)),
-                            album = LibraryRules.clean(c.getString(3)),
-                            albumArtist = LibraryRules.clean(c.getString(4)),
+                            artist = artist,
+                            album = LibraryRules.albumOrNone(LibraryRules.clean(c.getString(3)), artist, albumArtist, relativePath),
+                            albumArtist = albumArtist,
                             genre = LibraryRules.clean(c.getString(5)),
                             year = c.getInt(6),
                             track = LibraryRules.trackOf(track),
@@ -159,14 +163,14 @@ object LibraryScanner {
                             modifiedMs = c.getLong(12) * 1000,
                             addedMs = c.getLong(13) * 1000,
                             bitrate = c.getInt(14),
-                            relativePath = c.getString(15) ?: "",
+                            relativePath = relativePath,
                             displayName = name,
                             data = c.getString(17),
                         ),
                     )
                 }
             }
-        } ?: emptyList()
+        }
     }
 
     /** The cached art file for an album (it may not exist yet). The tag editor can write here too. */
@@ -182,20 +186,23 @@ object LibraryScanner {
         val vols = volumes(context)
         val perVolume = vols.map { v ->
             val off = LibraryRules.isSourceOff(settings.excludedFolders, v.kind, v.sourceId)
-            v to if (off) null else runCatching { query(context, v) }.getOrNull()
+            Triple(v, off, if (off) null else runCatching { query(context, v) }.getOrNull())
         }
-        val total = perVolume.sumOf { it.second?.size ?: 0 }
+        val total = perVolume.sumOf { it.third?.size ?: 0 }
         File(context.filesDir, "art").mkdirs()
         val artDone = HashSet<String>()
         var done = 0
         var found = 0
-        for ((v, rows) in perVolume) {
-            if (rows == null) {
-                // Switched off on Welcome (or unreadable): its songs leave the library.
+        for ((v, off, rows) in perVolume) {
+            if (off) {
+                // Switched off on Welcome: its songs leave the library.
                 Library.removeMissing(v.kind, v.sourceId, emptySet())
                 Library.changed()
                 continue
             }
+            // MediaStore failed or gave no cursor: keep the volume's songs as they are (removing them
+            // would take their plays, favourites and playlist places with them).
+            if (rows == null) continue
             progress(ScanState(running = true, stage = v.label, found = found, done = done, total = total))
             val existing = existingSongs(v.kind, v.sourceId)
             val keep = HashSet<String>(rows.size * 2)
@@ -210,7 +217,10 @@ object LibraryScanner {
                 keep += uri
                 found++
                 val old = existing[uri]
-                if (old != null && old.modified == r.modifiedMs && old.size == r.size) {
+                // Same file as before. A row whose folder-guessed album is now read as "none" (see
+                // LibraryRules.albumOrNone) is read again so it leaves that album.
+                val albumCleared = old != null && r.album.isEmpty() && old.album.isNotEmpty()
+                if (old != null && old.modified == r.modifiedMs && old.size == r.size && !albumCleared) {
                     // Unchanged: only pick up a .lrc that appeared since.
                     if (old.lrcPath == null) lrcFor(r.data)?.let { batch += old.copy(lrcPath = it) }
                 } else {

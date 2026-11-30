@@ -2,6 +2,8 @@ package com.iwankurnia.music.feature.player
 
 import android.app.Application
 import android.content.ComponentName
+import android.net.Uri
+import android.provider.OpenableColumns
 import android.os.Looper
 import androidx.annotation.OptIn
 import androidx.core.content.ContextCompat
@@ -49,6 +51,10 @@ class PlayerController(private val app: Application) : MusicPlayer {
     /** Queue flags in step with [PlayerState.queue]: [PlayerItems.FLAG_ADDED], [PlayerItems.FLAG_AUTO]. */
     private val _flags = MutableStateFlow<List<Int>>(emptyList())
     val flags: StateFlow<List<Int>> = _flags.asStateFlow()
+
+    /** True once the controller is connected to the service (and its first state is published). */
+    private val _connected = MutableStateFlow(false)
+    val connected: StateFlow<Boolean> = _connected.asStateFlow()
 
     /** When the current station started (Now Playing's "Live for 42 min"). */
     var stationStartedAt = 0L
@@ -99,6 +105,7 @@ class PlayerController(private val app: Application) : MusicPlayer {
             rebuildQueue(c)
             publish()
             updateTicker()
+            _connected.value = true
             while (pending.isNotEmpty()) pending.removeFirst().invoke(c)
         }, ContextCompat.getMainExecutor(app))
     }
@@ -108,6 +115,7 @@ class PlayerController(private val app: Application) : MusicPlayer {
         c.removeListener(listener)
         c.release()
         controller = null
+        _connected.value = false
         ticker?.cancel()
     }
 
@@ -290,6 +298,47 @@ class PlayerController(private val app: Application) : MusicPlayer {
             val next = ring[if (i < 0) 0 else (i + step).mod(ring.size)]
             if (next.id != current.id || ring.size == 1) playStation(next)
         }
+    }
+
+    /** Play (never pause): the "Tap to resume" notification. */
+    fun resume() = withController { c ->
+        if (c.playbackState == Player.STATE_IDLE) c.prepare()
+        if (c.playbackState == Player.STATE_ENDED) c.seekToDefaultPosition()
+        error = null
+        c.play()
+    }
+
+    /**
+     * Plays one file another app opened with Music ([android.content.Intent.ACTION_VIEW]): the
+     * library's own song when it knows that uri, else a song made from the file's name.
+     */
+    fun playUri(uri: Uri) {
+        scope.launch {
+            val song = withContext(Dispatchers.IO) { songForUri(uri) }
+            playSongs(listOf(song), 0, false, "")
+        }
+    }
+
+    private fun songForUri(uri: Uri): Song {
+        val text = uri.toString()
+        runCatching { com.iwankurnia.music.core.data.Library.songs("uri = ?", arrayOf(text)).firstOrNull() }.getOrNull()?.let { return it }
+        val name = when (uri.scheme) {
+            "content" -> runCatching {
+                app.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
+                    if (c.moveToFirst() && !c.isNull(0)) c.getString(0) else null
+                }
+            }.getOrNull()
+            else -> uri.lastPathSegment
+        } ?: uri.lastPathSegment ?: "Song"
+        val mime = runCatching { app.contentResolver.getType(uri) }.getOrNull().orEmpty()
+        return Song(
+            // Not in the library: no id of its own (play logging and favourites skip it).
+            id = -1, uri = text, source = SourceKind.PHONE, sourceId = "", folder = "", fileName = name,
+            title = name.substringBeforeLast('.').ifBlank { name }, artist = "", album = "", albumArtist = "",
+            albumKey = "", genre = "", year = 0, track = 0, disc = 0, durationMs = 0, mime = mime, bitrate = 0, sampleRate = 0,
+            bitsPerSample = 0, size = 0, modified = 0, addedAt = 0, artPath = null, lrcPath = null,
+            replayGainTrack = null, replayGainAlbum = null,
+        )
     }
 
     override fun seekTo(positionMs: Long) = withController { c ->

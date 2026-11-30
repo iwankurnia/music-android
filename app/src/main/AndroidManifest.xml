@@ -67,6 +67,15 @@
             </intent-filter>
         </service>
 
+        <!-- Media buttons (Bluetooth, headset) when nothing plays: playback resumption. -->
+        <receiver
+            android:name="androidx.media3.session.MediaButtonReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MEDIA_BUTTON" />
+            </intent-filter>
+        </receiver>
+
         <!-- Downloads from the NAS for offline play. -->
         <service
             android:name=".feature.sources.DownloadService"

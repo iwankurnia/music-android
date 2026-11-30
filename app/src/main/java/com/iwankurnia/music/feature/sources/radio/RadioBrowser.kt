@@ -135,7 +135,10 @@ object RadioBrowser {
 /** How a station reads in a list: "Jakarta · Jazz · AAC 128 kbps". */
 object StationText {
     fun subtitle(s: Station): String = listOf(s.country.ifBlank { "Online" }, genre(s.tags), format(s.codec, s.bitrate))
-        .filter { it.isNotBlank() }.joinToString(" · ")
+        .filter { it.isNotBlank() }
+        // A place used as a tag ("California" twice) is shown once.
+        .distinctBy { it.lowercase() }
+        .joinToString(" · ")
 
     /** The first tag, as a genre: "jazz,smooth jazz" → "Jazz", "lofi" → "Lo-fi". */
     fun genre(tags: String): String {

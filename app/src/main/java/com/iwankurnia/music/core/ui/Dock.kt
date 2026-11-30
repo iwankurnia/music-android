@@ -107,7 +107,11 @@ fun MiniPlayer(onOpen: () -> Unit, modifier: Modifier = Modifier) {
     val cs = MaterialTheme.colorScheme
     val player = Playback.player
     val title = state.song?.title ?: state.station?.name ?: ""
-    val sub = state.song?.let { s -> listOf(s.artist, state.sourceLabel.substringBefore(" · ")).filter { it.isNotBlank() }.joinToString(" · ") }
+    // Artist · where it plays from: the share's name for a NAS song, otherwise the album.
+    val sub = state.song?.let { s ->
+        val where = if (s.source == com.iwankurnia.music.core.model.SourceKind.NAS) com.iwankurnia.music.core.data.Hooks.nasName(s.sourceId) ?: s.album else s.album
+        listOf(s.artist, where).filter { it.isNotBlank() }.joinToString(" · ")
+    }
         ?: state.streamTitle ?: "Radio"
     Surface(
         shape = RoundedCornerShape(32.dp),

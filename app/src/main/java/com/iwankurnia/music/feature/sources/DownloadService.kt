@@ -42,7 +42,10 @@ import java.io.IOException
 class DownloadService : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private var loop: Job? = null
-    private var current: Song? = null
+    @Volatile private var current: Song? = null
+
+    /** Android stopped the dataSync time allowance: the loop takes no new song. */
+    @Volatile private var timedOut = false
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -67,7 +70,7 @@ class DownloadService : Service() {
     private suspend fun run() {
         try {
             if (FilesShares.current().isEmpty()) runCatching { FilesShares.refresh(this) }
-            while (true) {
+            while (!timedOut) {
                 val verdict = DownloadPolicy.verdict(
                     NetworkWatch.now(this).connected, NetworkWatch.now(this).metered, SettingsStore.get(this).downloadsWifiOnly,
                 )
@@ -113,7 +116,8 @@ class DownloadService : Service() {
                     while (pos < total) {
                         if (id in Downloads.stopRequests) {
                             Downloads.stopRequests -= id
-                            // Paused (its state already says so) or removed: keep the part for a resume.
+                            // Paused (its state already says so), removed, or the service timed out
+                            // (already back in the queue): keep the part for a resume.
                             Library.db.execSQL("UPDATE downloads SET bytes = ? WHERE song_id = ?", arrayOf<Any>(pos, id))
                             Downloads.progress.value = Downloads.progress.value - id
                             return
@@ -136,6 +140,8 @@ class DownloadService : Service() {
             }
         } catch (e: Exception) {
             Downloads.progress.value = Downloads.progress.value - id
+            // Timed out: onTimeout already put it back in the queue.
+            if (timedOut) return
             val net = NetworkWatch.now(this)
             if (!net.connected) {
                 // The network went away: back in the queue, the part file kept.
@@ -178,6 +184,26 @@ class DownloadService : Service() {
             .setProgress(max, progress, max == 0)
             .addAction(0, "Pause", pause)
             .build()
+    }
+
+    /**
+     * Android 15+ gives dataSync services about six hours a day. When that runs out the song being
+     * copied goes back in the queue (its part file kept) and the service stops at once; the queue
+     * carries on the next time Music is open.
+     */
+    override fun onTimeout(startId: Int, fgsType: Int) {
+        timedOut = true
+        current?.let { song ->
+            Downloads.stopRequests += song.id
+            runCatching {
+                val part = File(Downloads.dir(this), Downloads.fileName(song.id, song) + ".part")
+                Downloads.apply(song.id, DlEvent.INTERRUPT) { put("bytes", if (part.isFile) part.length() else 0L) }
+            }
+            Downloads.progress.value = Downloads.progress.value - song.id
+        }
+        loop?.cancel()
+        stopForeground(STOP_FOREGROUND_REMOVE)
+        stopSelf()
     }
 
     override fun onDestroy() {

@@ -101,6 +101,9 @@ object MissingArtPass {
             var done = 0
             for ((key, album, artist) in albums) {
                 if (done >= PER_RUN) break
+                // Without a real album and artist the search only finds a stranger's cover (a folder
+                // name such as "Download" taken for an album).
+                if (album.isBlank() || artist.isBlank() || artist.equals("<unknown>", ignoreCase = true)) continue
                 if (!SettingsStore.flow(context).first().artOnline || !unmetered(context)) break
                 val pk = ArtCache.hash(key)
                 if (now - prefs.getLong(pk, 0) < RETRY_MS) continue

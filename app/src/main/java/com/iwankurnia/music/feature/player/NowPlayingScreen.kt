@@ -95,6 +95,8 @@ import com.iwankurnia.music.nav.SleepRoute
 import com.iwankurnia.music.nav.SongMenuRoute
 import com.iwankurnia.music.nav.SoundRoute
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
@@ -109,9 +111,14 @@ fun NowPlayingScreen(nav: NavController) {
     val station = state.station
     val cs = MaterialTheme.colorScheme
 
-    // Nothing loaded any more (queue cleared elsewhere): nothing to show.
+    // Nothing loaded any more (queue cleared elsewhere): nothing to show. On a cold start (widget,
+    // notification, a file opened from another app) the controller connects and the saved queue
+    // comes back first, so wait for the connection and then give it a generous grace.
     LaunchedEffect(state.isIdle) {
-        if (state.isIdle) { delay(600); if (Playback.player.state.value.isIdle) nav.popBackStack() }
+        if (!state.isIdle) return@LaunchedEffect
+        (Playback.player as? PlayerController)?.let { pc -> withTimeoutOrNull(10_000) { pc.connected.first { it } } }
+        delay(3_000)
+        if (Playback.player.state.value.isIdle) nav.popBackStack()
     }
 
     val density = LocalDensity.current
@@ -228,6 +235,7 @@ private fun TopRow(nav: NavController, sourceLabel: String, radio: Boolean, albu
 @Composable
 private fun TitleRow(title: String, subtitle: String, songId: Long?, stationId: Long?) {
     val cs = MaterialTheme.colorScheme
+    val scope = rememberCoroutineScope()
     val fav by remember(songId, stationId) {
         when {
             songId != null -> Library.favouriteFlow(songId)
@@ -240,10 +248,14 @@ private fun TitleRow(title: String, subtitle: String, songId: Long?, stationId: 
             Text(title, fontSize = 28.sp, lineHeight = 31.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.4).sp, maxLines = 1, overflow = TextOverflow.Ellipsis, color = cs.onSurface, style = MaterialTheme.typography.headlineSmall)
             Text(subtitle, fontSize = 17.sp, color = cs.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
-        if (songId != null || (stationId != null && stationId > 0)) {
+        // A file opened from another app (id <= 0) isn't in the library and can't be a favourite.
+        if ((songId != null && songId > 0) || (songId == null && stationId != null && stationId > 0)) {
             Surface(
                 onClick = {
-                    if (songId != null) Library.setFavourite(songId, !fav) else if (stationId != null) Stations.setFavourite(stationId, !fav)
+                    val on = !fav
+                    scope.launch {
+                        Library.io { if (songId != null) Library.setFavourite(songId, on) else if (stationId != null) Stations.setFavourite(stationId, on) }
+                    }
                 },
                 shape = CircleShape,
                 color = if (fav) cs.primaryContainer else glass(),

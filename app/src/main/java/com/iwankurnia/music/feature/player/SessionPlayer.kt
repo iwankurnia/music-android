@@ -10,6 +10,7 @@ import androidx.media3.common.Player
 import androidx.media3.common.SimpleBasePlayer
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.source.ShuffleOrder
 import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
 import com.iwankurnia.music.core.model.Song
@@ -30,6 +31,13 @@ import com.iwankurnia.music.core.player.RemoteOutput
 @OptIn(UnstableApi::class)
 class SessionPlayer(val exo: ExoPlayer) : ForwardingSimpleBasePlayer(exo) {
     private val main = Handler(Looper.getMainLooper())
+
+    init {
+        // The session sees shuffleModeEnabled = true while our own shuffle is on, so next, previous
+        // and hasNext follow the timeline's shuffle order: keep it the identity, as the queue itself
+        // is already reordered. UnshuffledShuffleOrder clones (insert, remove, clear) stay unshuffled.
+        exo.setShuffleOrder(ShuffleOrder.UnshuffledShuffleOrder(exo.mediaItemCount))
+    }
 
     var ords: MutableList<Double> = mutableListOf()
         private set

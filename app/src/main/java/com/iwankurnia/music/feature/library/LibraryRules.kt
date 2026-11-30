@@ -21,6 +21,17 @@ object LibraryRules {
     fun albumKey(albumArtist: String, artist: String, album: String): String =
         com.iwankurnia.music.core.model.AlbumKeys.of(albumArtist, artist, album)
 
+    /**
+     * MediaStore fills an untagged file's album with its folder's name ("Download"). When the album
+     * is just the folder the song sits in and nobody is named as artist, it is no album at all ("").
+     * [album], [artist] and [albumArtist] are already cleaned ("<unknown>" is "").
+     */
+    fun albumOrNone(album: String, artist: String, albumArtist: String, relativePath: String?): String {
+        if (album.isEmpty() || artist.isNotBlank() || albumArtist.isNotBlank()) return album
+        val folder = folderName(folderOf(relativePath))
+        return if (folder.isNotEmpty() && album.equals(folder, ignoreCase = true)) "" else album
+    }
+
     /** MediaStore's RELATIVE_PATH ("Music/Kite Radio/") as a folder: no leading or trailing slash. */
     fun folderOf(relativePath: String?): String =
         (relativePath ?: "").replace('\\', '/').trim('/').split('/').filter { it.isNotEmpty() }.joinToString("/")

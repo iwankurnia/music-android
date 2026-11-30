@@ -5,6 +5,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
@@ -28,16 +31,31 @@ fun CoverArt(
     shape: Shape = RoundedCornerShape(14.dp),
     contentDescription: String? = null,
 ) {
+    val context = LocalContext.current
+    val remote = !artPath.isNullOrBlank() && artPath.startsWith("http")
+    // Web images (station logos) go through the sources track's file cache: the art loader only reads files.
+    val file by produceState<File?>(if (remote || artPath.isNullOrBlank()) null else File(artPath), artPath) {
+        value = when {
+            artPath.isNullOrBlank() -> null
+            remote -> runCatching { RemoteArt.cached(context.applicationContext, artPath) }.getOrNull()
+            else -> File(artPath)
+        }
+    }
     Box(modifier.clip(shape).background(fallbackBrush(seed))) {
-        if (!artPath.isNullOrBlank()) {
+        if (file != null) {
             AsyncImage(
-                model = if (artPath.startsWith("http")) artPath else File(artPath),
+                model = file,
                 contentDescription = contentDescription,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize(),
             )
         }
     }
+}
+
+/** Fetches a web image into a local file (set by the sources track to its favicon cache). */
+object RemoteArt {
+    @Volatile var cached: suspend (android.content.Context, String) -> File? = { _, _ -> null }
 }
 
 /** The canvas's eight sample gradients, chosen by a stable hash of [seed]. */

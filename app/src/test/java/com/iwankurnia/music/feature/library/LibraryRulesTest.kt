@@ -18,6 +18,17 @@ class LibraryRulesTest {
         assertEquals("|untitled", LibraryRules.albumKey("", "", "Untitled"))
     }
 
+    @Test fun folderNameAsAlbumOfAnUntaggedFileIsNoAlbum() {
+        assertEquals("", LibraryRules.albumOrNone("Download", "", "", "Download/"))
+        assertEquals("", LibraryRules.albumOrNone("download", "", "", "Music/Download/"))
+        // Someone is named: the album is believed.
+        assertEquals("Download", LibraryRules.albumOrNone("Download", "Kite Radio", "", "Download/"))
+        assertEquals("Download", LibraryRules.albumOrNone("Download", "", "Kite Radio", "Download/"))
+        // A real album name that is not the folder stays.
+        assertEquals("Slow Fern", LibraryRules.albumOrNone("Slow Fern", "", "", "Download/"))
+        assertEquals("", LibraryRules.albumOrNone("", "", "", "Download/"))
+    }
+
     @Test fun folderOfDropsSlashes() {
         assertEquals("Music/Kite Radio/Monsoon Static", LibraryRules.folderOf("Music/Kite Radio/Monsoon Static/"))
         assertEquals("Music", LibraryRules.folderOf("/Music/"))

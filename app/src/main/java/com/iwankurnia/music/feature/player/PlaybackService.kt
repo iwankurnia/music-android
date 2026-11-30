@@ -1,7 +1,12 @@
 package com.iwankurnia.music.feature.player
 
+import android.Manifest
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.media.AudioDeviceCallback
 import android.media.AudioDeviceInfo
 import android.media.AudioManager
@@ -26,6 +31,7 @@ import androidx.media3.session.DefaultMediaNotificationProvider
 import androidx.media3.session.LibraryResult
 import androidx.media3.session.MediaLibraryService
 import androidx.media3.session.MediaSession
+import androidx.media3.session.MediaSessionService
 import androidx.media3.session.SessionError
 import com.google.common.collect.ImmutableList
 import com.google.common.util.concurrent.ListenableFuture
@@ -101,7 +107,7 @@ class PlaybackService : MediaLibraryService() {
             .build()
         player = SessionPlayer(exo).also { p ->
             p.songForRemote = ::songForRemote
-            p.onUserPlay = { pausedByNoisyAt = 0; gapJob?.cancel() }
+            p.onUserPlay = { pausedByNoisyAt = 0; gapJob?.cancel(); cancelResumeNotice() }
             p.onRemoteEnded = {
                 finishPlay(reachedEnd = true)
                 if (exo.repeatMode == Player.REPEAT_MODE_ONE) startPlay(exo.currentMediaItem)
@@ -125,6 +131,7 @@ class PlaybackService : MediaLibraryService() {
                 .build()
                 .apply { setSmallIcon(R.drawable.ic_stat_music) },
         )
+        setListener(ForegroundRefused())
 
         sound.attach(exo.audioSessionId)
         scope.launch { SettingsStore.flow(this@PlaybackService).collect { applySettings(it) } }
@@ -155,7 +162,13 @@ class PlaybackService : MediaLibraryService() {
         saveNow(sync = true)
         finishPlay(reachedEnd = false, sync = true)
         audio.unregisterAudioDeviceCallback(devices)
+        clearListener()
+        // Cancelled before the speaker is let go, so our own collector can't hand playback back to
+        // the phone (setRemote(null) resumes here) on a player that is about to be released.
         scope.cancel()
+        // Let go of the network speaker: Cast closes it, so it stops polling and calling back.
+        player.remote?.onEnded = null
+        if (Outputs.remote.value != null) Outputs.remote.value = null
         sound.release()
         session?.release()
         session = null
@@ -332,6 +345,8 @@ class PlaybackService : MediaLibraryService() {
         logSong = null
         val played = logPlayedMs
         logPlayedMs = 0
+        // A file opened from another app (not in the library) has no row to log against.
+        if (s.id <= 0) return
         if (!PlayRules.shouldRecord(played, reachedEnd)) return
         val o = PlayRules.classify(played, s.durationMs, reachedEnd)
         val write = { runCatching { Library.recordPlay(s.id, played, o.completed, o.skipped) } }
@@ -371,6 +386,8 @@ class PlaybackService : MediaLibraryService() {
             val recent = pausedByNoisyAt > 0 && SystemClock.elapsedRealtime() - pausedByNoisyAt < RESUME_WINDOW_MS
             if (headphones && recent && settings.resumeOnHeadphones && !exo.playWhenReady && player.remote == null) {
                 pausedByNoisyAt = 0
+                // From the background Android may refuse the foreground service that playing needs;
+                // then [ForegroundRefused] pauses again and leaves a "Tap to resume" notification.
                 player.play()
             }
         }
@@ -517,7 +534,9 @@ class PlaybackService : MediaLibraryService() {
     /** "Play <something>" by voice: the provider's search, or titles and artists in the library. */
     private fun searchToPlay(query: String): List<MediaItem> {
         BrowseTree.provider?.search(query, null)?.filter { it.mediaMetadata.isPlayable == true }?.takeIf { it.isNotEmpty() }?.let { found ->
-            return found.flatMap { if (it.localConfiguration != null) listOf(it) else resolve(it) }
+            // Resolved by media id: the provider's items carry raw addresses (a station's .pls/.m3u
+            // file, no station extras), and only resolve() makes them playable queue items.
+            return found.flatMap { resolve(MediaItem.Builder().setMediaId(it.mediaId).build()) }
         }
         val like = "%${query.trim()}%"
         return Library.songs("title LIKE ? OR artist LIKE ? OR album LIKE ?", arrayOf(like, like, like), "artist COLLATE NOCASE, album_key, disc, track LIMIT 200")
@@ -535,6 +554,51 @@ class PlaybackService : MediaLibraryService() {
             }
         }
         return f
+    }
+
+    // ---- playback Android would not let start from the background ----
+
+    /**
+     * Android refused the foreground service playback needs (for example resuming on headphones
+     * while the app is in the background). Rather than play on without a notification, pause and
+     * leave a "Tap to resume" notification that opens the app and resumes there.
+     */
+    private inner class ForegroundRefused : MediaSessionService.Listener {
+        override fun onForegroundServiceStartNotAllowedException() {
+            player.pause()
+            if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return
+            val nm = getSystemService(NotificationManager::class.java) ?: return
+            if (nm.getNotificationChannel(DefaultMediaNotificationProvider.DEFAULT_CHANNEL_ID) == null) {
+                // The same channel the media notification uses (Media3 creates it on first use).
+                nm.createNotificationChannel(
+                    NotificationChannel(
+                        DefaultMediaNotificationProvider.DEFAULT_CHANNEL_ID,
+                        getString(R.string.player_notification_channel),
+                        NotificationManager.IMPORTANCE_LOW,
+                    ),
+                )
+            }
+            val resume = PendingIntent.getActivity(
+                this@PlaybackService, 1,
+                Intent(this@PlaybackService, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                    .putExtra(MainActivity.EXTRA_OPEN, MainActivity.OPEN_NOW_PLAYING)
+                    .putExtra(MainActivity.EXTRA_RESUME, true),
+                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+            )
+            val title = exo.currentMediaItem?.mediaMetadata?.title?.toString()?.takeIf { it.isNotBlank() }
+            val n = Notification.Builder(this@PlaybackService, DefaultMediaNotificationProvider.DEFAULT_CHANNEL_ID)
+                .setSmallIcon(R.drawable.ic_stat_music)
+                .setContentTitle("Tap to resume")
+                .setContentText(title?.let { "Music paused: $it" } ?: "Music couldn't start playing in the background.")
+                .setContentIntent(resume)
+                .setAutoCancel(true)
+                .build()
+            runCatching { nm.notify(RESUME_NOTIFICATION_ID, n) }
+        }
+    }
+
+    private fun cancelResumeNotice() {
+        runCatching { getSystemService(NotificationManager::class.java)?.cancel(RESUME_NOTIFICATION_ID) }
     }
 
     private inner class LibraryCallback : MediaLibrarySession.Callback {
@@ -616,6 +680,8 @@ class PlaybackService : MediaLibraryService() {
 
     companion object {
         private const val GAP_MS = 1_000L
+        /** Not the media notification's id (DefaultMediaNotificationProvider uses 1001). */
+        private const val RESUME_NOTIFICATION_ID = 2001
         private const val RESUME_WINDOW_MS = 30 * 60_000L
         private val AUTO_PACKAGES = setOf("com.google.android.projection.gearhead", "com.google.android.apps.automotive.media")
         private val BLUETOOTH_TYPES = setOf(

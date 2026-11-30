@@ -31,6 +31,20 @@ object PlayerItems {
     private const val K_STATION = "music.station"
     private val json = Json { ignoreUnknownKeys = true }
 
+    /** Set once at start-up: art goes to the system UI, Bluetooth and Auto as a content uri they can open. */
+    @Volatile var appContext: android.content.Context? = null
+
+    /**
+     * The art of a song for other apps: System UI (notification, lock screen) cannot open our private
+     * files, so cached art is served by the extras track's ArtProvider; web art stays as it is.
+     */
+    fun artworkUri(artPath: String?): Uri? {
+        if (artPath.isNullOrBlank()) return null
+        if (artPath.startsWith("http")) return Uri.parse(artPath)
+        val ctx = appContext ?: return Uri.fromFile(File(artPath))
+        return com.iwankurnia.music.feature.extras.ArtProvider.uriFor(ctx, artPath) ?: Uri.fromFile(File(artPath))
+    }
+
     fun songId(mediaId: String): Long? = if (mediaId.startsWith(SONG)) mediaId.removePrefix(SONG).toLongOrNull() else null
     fun stationId(mediaId: String): Long? = if (mediaId.startsWith(STATION)) mediaId.removePrefix(STATION).toLongOrNull() else null
 
@@ -46,7 +60,7 @@ object PlayerItems {
             .setDiscNumber(s.disc.takeIf { it > 0 })
             .setReleaseYear(s.year.takeIf { it > 0 })
             .setDurationMs(s.durationMs.takeIf { it > 0 })
-            .setArtworkUri(s.artPath?.let { if (it.startsWith("http")) Uri.parse(it) else Uri.fromFile(File(it)) })
+            .setArtworkUri(artworkUri(s.artPath))
             .setIsPlayable(true)
             .setIsBrowsable(false)
             .setMediaType(MediaMetadata.MEDIA_TYPE_MUSIC)

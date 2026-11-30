@@ -55,6 +55,11 @@ class RadioParsingTest {
         assertEquals("Online", StationText.subtitle(Station(name = "x", url = "http://x")))
     }
 
+    @Test fun `a place that is also the first tag shows once`() {
+        val s = Station(name = "x", url = "http://x", country = "California", tags = "california,news", codec = "MP3", bitrate = 128)
+        assertEquals("California · MP3 128 kbps", StationText.subtitle(s))
+    }
+
     @Test fun `search urls ask for working stations by votes`() {
         val url = RadioBrowser.searchUrl("de1.api.radio-browser.info", RadioQuery.Tag("jazz"), 60).toString()
         assertTrue(url, url.startsWith("https://de1.api.radio-browser.info/json/stations/search?"))

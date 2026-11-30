@@ -154,7 +154,7 @@ fun DownloadsScreen(nav: NavController) {
             }
             item(key = "foot") {
                 Text(
-                    "Downloads are copies kept inside Music. They play when the NAS is out of reach and are removed if you remove Music.",
+                    "Downloads are copies kept inside Music. They play when the NAS is out of reach and are removed if you remove Music. A queue that is waiting for a network starts again when Music is open.",
                     modifier = Modifier.padding(horizontal = 8.dp),
                     fontSize = 13.sp, lineHeight = 19.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

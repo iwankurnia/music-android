@@ -193,6 +193,8 @@ object NasScanner : ExtraScanner {
 
         // 2. Read what changed, keep what didn't.
         val keep = HashSet<String>()
+        // Albums whose embedded picture was already looked for in this scan.
+        val artTried = HashSet<String>()
         val batch = mutableListOf<Song>()
         fun flush() {
             if (batch.isEmpty()) return
@@ -208,12 +210,33 @@ object NasScanner : ExtraScanner {
             val prev = old[uri]
             if (prev != null && prev.size == f.entry.size && prev.modified == f.entry.modified) {
                 keep += uri
-                if (prev.lrcPath != lrc) batch += prev.copy(lrcPath = lrc)
+                // Read before covers were picked up from the tags: look once per album now.
+                val art = prev.artPath?.takeIf { File(it).isFile }
+                    ?: prev.albumKey.takeIf { it.isNotEmpty() }?.let { key ->
+                        val file = TagReader.artFile(artDir, key)
+                        if (!file.isFile && artTried.add(key)) {
+                            runCatching { CachedReader(client.openRandom(path, f.entry.size)).use { findArt(client, f, it, file) } }
+                        }
+                        file.takeIf { it.isFile }?.absolutePath
+                    }
+                if (prev.lrcPath != lrc || prev.artPath != art) batch += prev.copy(lrcPath = lrc, artPath = art)
             } else {
-                val song = runCatching { read(client, share, root, f, uri, lrc, artDir) }.getOrNull() ?: fallback(share, root, f, uri, lrc)
-                if (!(skipShort && song.durationMs in 1 until 30_000)) {
-                    keep += uri
-                    batch += song
+                val song = runCatching { read(client, share, root, f, uri, lrc, artDir, artTried) }.getOrNull()
+                when {
+                    song != null -> if (!(skipShort && song.durationMs in 1 until 30_000)) {
+                        keep += uri
+                        batch += song
+                    }
+                    // Couldn't read it this time: keep what we had, and re-read it next scan.
+                    prev != null -> {
+                        keep += uri
+                        if (prev.lrcPath != lrc) batch += prev.copy(lrcPath = lrc)
+                    }
+                    // New and unreadable: named from its folders, with no date so the next scan reads it again.
+                    else -> {
+                        keep += uri
+                        batch += fallback(share, root, f, uri, lrc).copy(modified = 0)
+                    }
                 }
             }
             if (batch.size >= 25) flush()
@@ -224,7 +247,7 @@ object NasScanner : ExtraScanner {
         return keep.size
     }
 
-    private fun read(client: NasClient, share: NasShare, root: String, f: Found, uri: String, lrc: String?, artDir: File): Song {
+    private fun read(client: NasClient, share: NasShare, root: String, f: Found, uri: String, lrc: String?, artDir: File, artTried: MutableSet<String>): Song {
         val folder = NasPaths.relativeFolder(root, f.entry.path)
         CachedReader(client.openRandom(f.entry.path, f.entry.size)).use { reader ->
             val (tags, _) = TagReader.read(reader, wantPicture = false)
@@ -233,11 +256,11 @@ object NasScanner : ExtraScanner {
             val artist = tags.artist.ifBlank { tags.albumArtist.ifBlank { ScanRules.artistFromFolder(folder) } }
             val key = ScanRules.albumKey(tags.albumArtist, artist, album)
             val art = TagReader.artFile(artDir, key)
-            if (!art.isFile) {
-                if (tags.hasPicture) {
-                    TagReader.read(reader, wantPicture = true).second?.let { TagReader.saveArt(it, art) }
-                }
-                if (!art.isFile) ScanRules.coverIn(f.names)?.let { cover -> runCatching { saveCover(client, NasPaths.child(f.dir, cover), art) } }
+            // Every new song of an album without art is tried (the reader is open already); the
+            // unchanged songs below only look once per album, as that means opening the file.
+            if (!art.isFile && key.isNotEmpty()) {
+                findArt(client, f, reader, art)
+                artTried += key
             }
             return Song(
                 id = 0, uri = uri, source = SourceKind.NAS, sourceId = share.id, folder = folder, fileName = f.entry.name,
@@ -248,6 +271,16 @@ object NasScanner : ExtraScanner {
                 addedAt = 0, artPath = art.takeIf { it.isFile }?.absolutePath, lrcPath = lrc, replayGainTrack = null, replayGainAlbum = null,
             )
         }
+    }
+
+    /**
+     * Saves an album's art to [art]: the picture embedded in the file, else a cover image in its
+     * folder. (MediaMetadataRetriever's HAS_IMAGE is about still images in HEIF files, not album
+     * art, so the picture itself is asked for; the reader's cache makes the second pass cheap.)
+     */
+    private fun findArt(client: NasClient, f: Found, reader: CachedReader, art: File) {
+        runCatching { TagReader.read(reader, wantPicture = true).second?.let { TagReader.saveArt(it, art) } }
+        if (!art.isFile) ScanRules.coverIn(f.names)?.let { cover -> runCatching { saveCover(client, NasPaths.child(f.dir, cover), art) } }
     }
 
     /** A song named from its folders and file name, when its tags can't be read. */

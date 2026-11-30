@@ -36,6 +36,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -71,6 +72,7 @@ import com.iwankurnia.music.nav.ArtistRoute
 import com.iwankurnia.music.nav.LyricsRoute
 import com.iwankurnia.music.nav.NowPlayingRoute
 import com.iwankurnia.music.nav.TagEditorRoute
+import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -103,6 +105,7 @@ fun SongMenuSheet(nav: NavController, songId: Long) {
     var details by remember { mutableStateOf(false) }
     var confirmHide by remember { mutableStateOf(false) }
     var downloadAsked by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
 
     /** Closes the sheet, then goes on to [route]; album and artist also close Now Playing. */
     fun go(route: Any, leavePlayer: Boolean = false) {
@@ -134,7 +137,8 @@ fun SongMenuSheet(nav: NavController, songId: Long) {
                 if (!queued) { player.addToQueue(listOf(song)); queued = true }
             }
             Quick(if (fav) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder, "Favourite", fav, Modifier.weight(1f)) {
-                Library.setFavourite(song.id, !fav)
+                val on = !fav
+                scope.launch { Library.io { Library.setFavourite(song.id, on) } }
             }
             Quick(Icons.Rounded.Share, "Share file", false, Modifier.weight(1f), enabled = i.share != null) {
                 val uri = i.share
@@ -184,8 +188,11 @@ fun SongMenuSheet(nav: NavController, songId: Long) {
                 confirmButton = {
                     PillButton("Hide", {
                         confirmHide = false
-                        Library.setHidden(listOf(song.id), true)
-                        close()
+                        // Off the main thread; the sheet closes once it is written.
+                        scope.launch {
+                            Library.io { Library.setHidden(listOf(song.id), true) }
+                            close()
+                        }
                     }, style = PillStyle.DANGER)
                 },
                 dismissButton = { PillButton("Cancel", { confirmHide = false }) },

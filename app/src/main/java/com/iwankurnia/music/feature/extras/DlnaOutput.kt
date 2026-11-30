@@ -125,7 +125,7 @@ class DlnaOutput(
         setPlaying(true)
         watch.commandedPlay()
         command("play the song") {
-            val p = server.publish(song)
+            val p = published(song)
             val meta = Didl.build(DidlItem(song.title, song.artist, song.album, p.url, p.mime, song.durationMs, song.size, p.artUrl))
             // Some renderers refuse a new URI while playing; a failed Stop is fine.
             runCatching { client.call(av, "Stop", Soap.stop(av.type)) }
@@ -142,6 +142,19 @@ class DlnaOutput(
                 runCatching { client.call(av, "Seek", Soap.seek(av.type, positionMs)) }
             }
         }
+    }
+
+    /**
+     * Where the renderer fetches [song]: a radio stream (http/https) goes to the speaker as it is,
+     * since [CastServer] only serves the phone's own files and shares; everything else is served
+     * by [CastServer]. A station's logo still comes from the server when it is cached on the phone.
+     */
+    private fun published(song: Song): CastServer.Published {
+        val p = server.publish(song)
+        val uri = song.uri
+        if (!uri.startsWith("http://", true) && !uri.startsWith("https://", true)) return p
+        val art = p.artUrl ?: song.artPath?.takeIf { it.startsWith("http://", true) || it.startsWith("https://", true) }
+        return CastServer.Published(uri, song.mime.ifBlank { "audio/mpeg" }, art)
     }
 
     override fun pause() {
