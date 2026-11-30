@@ -17,6 +17,12 @@ data class ScanState(
     val error: String? = null,
 )
 
+/**
+ * A network share that can be scanned (a location saved in Files), for Welcome's "Your music"
+ * list. [detail] reads like "From Files · SMB · /Music".
+ */
+data class NasSource(val id: String, val name: String, val detail: String)
+
 /** A source that adds songs to the library beyond the phone's own (the sources track's NAS scan). */
 interface ExtraScanner {
     /** Scans and writes songs with [Library.upsertSongs]; reports progress; returns songs found. */
@@ -34,4 +40,11 @@ object ScanRegistry {
     @Volatile
     var fullScan: suspend (Context) -> Unit = { _ -> }
     fun stateFlow(): StateFlow<ScanState> = state
+
+    /**
+     * The network shares the sources track can scan, listed on Welcome (switched on ones go into
+     * AppSettings.nasLocations). The sources track sets it; until then there are none.
+     */
+    @Volatile
+    var nasSources: suspend (Context) -> List<NasSource> = { _ -> emptyList() }
 }
