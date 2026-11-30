@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -19,23 +20,29 @@ import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.SkipNext
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
@@ -69,7 +76,11 @@ fun MusicDock(nav: NavController, current: MainTab?, modifier: Modifier = Modifi
             if (!state.isIdle) MiniPlayer(onOpen = { nav.navigate(NowPlayingRoute) })
             if (showTabs) {
                 // Tall enough for the 68 dp Search circle; the tab pill (52 + 6 + 6) is 64 dp.
-                Box(Modifier.fillMaxWidth().padding(horizontal = 12.dp).height(68.dp)) {
+                BoxWithConstraints(Modifier.fillMaxWidth().padding(horizontal = 12.dp).height(68.dp)) {
+                    // The pill stays in the true centre, so it may use the width left after Search
+                    // and a gap on BOTH sides. Large text or display sizes shrink the tab padding
+                    // first and then the text, so the pill never reaches the Search circle.
+                    val fit = fitTabs(MainTab.entries.map { it.label }, maxWidth - (SEARCH_SIZE + SEARCH_GAP) * 2)
                     FloatingPill(Modifier.align(Alignment.Center)) {
                         MainTab.entries.forEach { tab ->
                             val on = tab == current
@@ -80,8 +91,8 @@ fun MusicDock(nav: NavController, current: MainTab?, modifier: Modifier = Modifi
                                 contentColor = if (on) cs.onPrimaryContainer else cs.onSurfaceVariant,
                                 modifier = Modifier.height(PILL_HEIGHT).semantics { role = Role.Tab; selected = on },
                             ) {
-                                Box(Modifier.padding(horizontal = 14.dp), contentAlignment = Alignment.Center) {
-                                    Text(tab.label, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                                Box(Modifier.padding(horizontal = fit.padding), contentAlignment = Alignment.Center) {
+                                    Text(tab.label, style = fit.style, maxLines = 1, softWrap = false)
                                 }
                             }
                         }
@@ -91,11 +102,48 @@ fun MusicDock(nav: NavController, current: MainTab?, modifier: Modifier = Modifi
                         shape = CircleShape,
                         color = cs.primary,
                         contentColor = cs.onPrimary,
-                        modifier = Modifier.align(Alignment.CenterEnd).size(68.dp).shadow(10.dp, CircleShape, clip = false),
+                        modifier = Modifier.align(Alignment.CenterEnd).size(SEARCH_SIZE).shadow(10.dp, CircleShape, clip = false),
                     ) {
                         Box(contentAlignment = Alignment.Center) { Icon(Icons.Rounded.Search, contentDescription = "Search", modifier = Modifier.size(26.dp)) }
                     }
                 }
+            }
+        }
+    }
+}
+
+private val SEARCH_SIZE = 68.dp
+/** The least space between the tab pill and the Search circle. */
+private val SEARCH_GAP = 8.dp
+private val TAB_PADDING = 14.dp
+private val TAB_PADDING_MIN = 6.dp
+private val TAB_TEXT = 14.sp
+
+/** How the tabs are drawn so the whole pill fits in [maxPill]. */
+private class TabFit(val padding: Dp, val style: TextStyle)
+
+/**
+ * Measures the labels at the phone's own font and text size and picks the tab padding (14 dp,
+ * down to 6 dp) and, only if that is not enough, a smaller text size, so the pill with its 6 dp
+ * rim and 2 dp spacing is no wider than [maxPill].
+ */
+@Composable
+private fun fitTabs(labels: List<String>, maxPill: Dp): TabFit {
+    val base = LocalTextStyle.current.merge(TextStyle(fontSize = TAB_TEXT, fontWeight = FontWeight.SemiBold))
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    return remember(labels, maxPill, base, density) {
+        with(density) {
+            val text = labels.sumOf { measurer.measure(it, base, maxLines = 1, softWrap = false).size.width }.toDp()
+            val rim = 6.dp * 2 + 2.dp * (labels.size - 1)
+            val slots = labels.size * 2
+            val padding = ((maxPill - rim - text) / slots).coerceIn(TAB_PADDING_MIN, TAB_PADDING)
+            val room = maxPill - rim - TAB_PADDING_MIN * slots
+            if (text <= room || text.value <= 0f) {
+                TabFit(padding, base)
+            } else {
+                // Scale the text down to fit; a hair under, so rounding never tips it over.
+                TabFit(TAB_PADDING_MIN, base.copy(fontSize = TAB_TEXT * (room / text * 0.98f)))
             }
         }
     }
