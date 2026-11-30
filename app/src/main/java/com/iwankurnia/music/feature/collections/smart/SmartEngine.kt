@@ -56,9 +56,18 @@ object SmartSql {
     /** Columns after the song columns, read back in this order by the repository. */
     const val FACT_EXTRA = "$PLAYS, $SKIPS, p.last_played, CASE WHEN $FAVOURITE THEN 1 ELSE 0 END, CASE WHEN $DOWNLOADED THEN 1 ELSE 0 END"
 
-    /** Multiplier and modulus of the stable daily shuffle (the same in SQL and Kotlin). */
-    const val RANDOM_MUL = 2654435761L
+    /**
+     * The stable daily shuffle (the same in SQL and Kotlin): key = (id² · b + id · a) mod P, where
+     * a and b come from the seed. A quadratic in the id, so every seed gives a different order
+     * (adding a seed to a linear key would only rotate the same order).
+     */
     const val RANDOM_MOD = 1000003L
+
+    fun randomFactors(seed: Long): Pair<Long, Long> {
+        val a = 1 + Math.floorMod(seed * 2654435761L, RANDOM_MOD - 1)
+        val b = 1 + Math.floorMod(seed * 40503L + 12345L, RANDOM_MOD - 1)
+        return a to b
+    }
 
     /** [songColumns] is the song column list (Library.SONG_COLUMNS); it is prefixed with `s.`. */
     fun columns(songColumns: String): String =
@@ -169,7 +178,7 @@ object SmartSql {
         SmartOrder.LEAST_PLAYED -> "$PLAYS ASC, s.title COLLATE NOCASE, s.id"
         SmartOrder.RECENTLY_ADDED -> "s.added_at DESC, s.id DESC"
         SmartOrder.RECENTLY_PLAYED -> "$LAST_PLAYED DESC, s.title COLLATE NOCASE, s.id"
-        SmartOrder.RANDOM -> "((s.id * $RANDOM_MUL + $INT) % $RANDOM_MOD), s.id"
+        SmartOrder.RANDOM -> "((((s.id * s.id) % $RANDOM_MOD) * $INT + s.id * $INT) % $RANDOM_MOD), s.id"
         SmartOrder.TITLE -> "s.title COLLATE NOCASE, s.id"
     }
 
@@ -202,7 +211,7 @@ object SmartSql {
         val orderedInSql = leftForKotlin.isEmpty()
         val sb = StringBuilder("SELECT ${columns(songColumns)} $FROM WHERE ${w.sql} ORDER BY ${orderBy(rules.order)}")
         val args = w.args.toMutableList()
-        if (rules.order == SmartOrder.RANDOM) args += seed.toString()
+        if (rules.order == SmartOrder.RANDOM) randomFactors(seed).let { (a, b) -> args += b.toString(); args += a.toString() }
         if (orderedInSql && rules.limit > 0) {
             sb.append(" LIMIT $INT")
             args += rules.limit.toString()
@@ -311,7 +320,11 @@ object SmartEval {
         }
     }
 
-    fun randomKey(id: Long, seed: Long): Long = (id * SmartSql.RANDOM_MUL + seed) % SmartSql.RANDOM_MOD
+    fun randomKey(id: Long, seed: Long): Long {
+        val (a, b) = SmartSql.randomFactors(seed)
+        val p = SmartSql.RANDOM_MOD
+        return ((id * id % p) * b + id * a) % p
+    }
 
     /** Everything in Kotlin: filter, order, minimum length and limit over [all]. */
     fun evaluate(rules: SmartRules, all: List<SongFacts>, now: Long, seed: Long): List<SongFacts> =
