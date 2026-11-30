@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 4x1 radio favourites: up to four stations, one tap plays. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <ImageView
+        android:id="@+id/widget_bg"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no"
+        android:scaleType="fitXY"
+        android:src="@drawable/widget_bg_pill" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="14dp"
+        android:paddingEnd="14dp">
+
+        <TextView
+            android:id="@+id/widget_radio_label"
+            android:layout_width="52dp"
+            android:layout_height="match_parent"
+            android:gravity="center_vertical"
+            android:maxLines="1"
+            android:text="@string/widget_radio_label"
+            android:textColor="@color/widget_muted"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/widget_radio_empty"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:gravity="center_vertical"
+            android:maxLines="2"
+            android:text="@string/widget_radio_empty"
+            android:textColor="@color/widget_text"
+            android:textSize="13sp"
+            android:visibility="gone" />
+
+        <FrameLayout android:id="@+id/widget_gap0" android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
+        <ImageView android:id="@+id/widget_station0" android:layout_width="56dp" android:layout_height="56dp" android:scaleType="fitCenter" android:src="@drawable/widget_art_placeholder_round" />
+        <FrameLayout android:id="@+id/widget_gap1" android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
+        <ImageView android:id="@+id/widget_station1" android:layout_width="56dp" android:layout_height="56dp" android:scaleType="fitCenter" android:src="@drawable/widget_art_placeholder_round" />
+        <FrameLayout android:id="@+id/widget_gap2" android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
+        <ImageView android:id="@+id/widget_station2" android:layout_width="56dp" android:layout_height="56dp" android:scaleType="fitCenter" android:src="@drawable/widget_art_placeholder_round" />
+        <FrameLayout android:id="@+id/widget_gap3" android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
+        <ImageView android:id="@+id/widget_station3" android:layout_width="56dp" android:layout_height="56dp" android:scaleType="fitCenter" android:src="@drawable/widget_art_placeholder_round" />
+    </LinearLayout>
+</FrameLayout>

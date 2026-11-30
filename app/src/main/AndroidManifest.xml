@@ -81,6 +81,35 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_now_playing" />
         </receiver>
+        <receiver
+            android:name=".feature.extras.CompactWidgetProvider"
+            android:exported="false"
+            android:label="@string/widget_compact">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_compact" />
+        </receiver>
+        <!-- Radio favourites, 4x1. -->
+        <receiver
+            android:name=".feature.extras.RadioWidgetProvider"
+            android:exported="false"
+            android:label="@string/widget_radio">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_radio" />
+        </receiver>
+
+        <!-- Album art for Android Auto, which can't open the app's own files. Read-only images. -->
+        <provider
+            android:name=".feature.extras.ArtProvider"
+            android:authorities="com.iwankurnia.music.art"
+            android:exported="true" />
 
         <!-- Android Auto: Music shows as a media app in the car. -->
         <meta-data
