@@ -20,11 +20,13 @@ import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.SkipNext
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -82,17 +84,21 @@ fun MusicDock(nav: NavController, current: MainTab?, modifier: Modifier = Modifi
                     // first and then the text, so the pill never reaches the Search circle.
                     val fit = fitTabs(MainTab.entries.map { it.label }, maxWidth - (SEARCH_SIZE + SEARCH_GAP) * 2)
                     FloatingPill(Modifier.align(Alignment.Center)) {
-                        MainTab.entries.forEach { tab ->
-                            val on = tab == current
-                            Surface(
-                                onClick = { if (!on) goTab(nav, tab) },
-                                shape = CircleShape,
-                                color = if (on) cs.primaryContainer else Color.Transparent,
-                                contentColor = if (on) cs.onPrimaryContainer else cs.onSurfaceVariant,
-                                modifier = Modifier.height(PILL_HEIGHT).semantics { role = Role.Tab; selected = on },
-                            ) {
-                                Box(Modifier.padding(horizontal = fit.padding), contentAlignment = Alignment.Center) {
-                                    Text(tab.label, style = fit.style, maxLines = 1, softWrap = false)
+                        // The tabs are 52 dp tall, so a touch target is already there; without this
+                        // each tab keeps a 48 dp minimum WIDTH and the pill outgrows its room.
+                        CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Dp.Unspecified) {
+                            MainTab.entries.forEach { tab ->
+                                val on = tab == current
+                                Surface(
+                                    onClick = { if (!on) goTab(nav, tab) },
+                                    shape = CircleShape,
+                                    color = if (on) cs.primaryContainer else Color.Transparent,
+                                    contentColor = if (on) cs.onPrimaryContainer else cs.onSurfaceVariant,
+                                    modifier = Modifier.height(PILL_HEIGHT).semantics { role = Role.Tab; selected = on },
+                                ) {
+                                    Box(Modifier.padding(horizontal = fit.padding), contentAlignment = Alignment.Center) {
+                                        Text(tab.label, style = fit.style, maxLines = 1, softWrap = false)
+                                    }
                                 }
                             }
                         }
@@ -116,16 +122,23 @@ private val SEARCH_SIZE = 68.dp
 /** The least space between the tab pill and the Search circle. */
 private val SEARCH_GAP = 8.dp
 private val TAB_PADDING = 14.dp
-private val TAB_PADDING_MIN = 6.dp
+/** Keeps labels off the rounded ends of the selected tab. */
+private val TAB_PADDING_MIN = 8.dp
 private val TAB_TEXT = 14.sp
+/** The smallest label size, as a share of [TAB_TEXT]. */
+private const val TAB_TEXT_MIN = 0.25f
 
 /** How the tabs are drawn so the whole pill fits in [maxPill]. */
 private class TabFit(val padding: Dp, val style: TextStyle)
 
 /**
  * Measures the labels at the phone's own font and text size and picks the tab padding (14 dp,
- * down to 6 dp) and, only if that is not enough, a smaller text size, so the pill with its 6 dp
+ * down to 8 dp) and, only if that is not enough, a smaller text size, so the pill with its 6 dp
  * rim and 2 dp spacing is no wider than [maxPill].
+ *
+ * The smaller size is found by measuring again at each size tried (a binary search), never by
+ * scaling the first measurement: Android 14+ scales large text non-linearly, so a label at a
+ * third of the size can be well over a third of the width.
  */
 @Composable
 private fun fitTabs(labels: List<String>, maxPill: Dp): TabFit {
@@ -134,16 +147,25 @@ private fun fitTabs(labels: List<String>, maxPill: Dp): TabFit {
     val density = LocalDensity.current
     return remember(labels, maxPill, base, density) {
         with(density) {
-            val text = labels.sumOf { measurer.measure(it, base, maxLines = 1, softWrap = false).size.width }.toDp()
+            fun widthAt(style: TextStyle): Dp =
+                labels.sumOf { measurer.measure(it, style, maxLines = 1, softWrap = false).size.width }.toDp()
+            fun styleAt(share: Float): TextStyle = base.copy(fontSize = TAB_TEXT * share)
+
             val rim = 6.dp * 2 + 2.dp * (labels.size - 1)
             val slots = labels.size * 2
-            val padding = ((maxPill - rim - text) / slots).coerceIn(TAB_PADDING_MIN, TAB_PADDING)
+            val text = widthAt(base)
             val room = maxPill - rim - TAB_PADDING_MIN * slots
-            if (text <= room || text.value <= 0f) {
-                TabFit(padding, base)
+            if (text <= room) {
+                TabFit(((maxPill - rim - text) / slots).coerceIn(TAB_PADDING_MIN, TAB_PADDING), base)
             } else {
-                // Scale the text down to fit; a hair under, so rounding never tips it over.
-                TabFit(TAB_PADDING_MIN, base.copy(fontSize = TAB_TEXT * (room / text * 0.98f)))
+                // The largest share of the size whose measured labels fit; the floor if none does.
+                var lo = TAB_TEXT_MIN
+                var hi = 1f
+                repeat(10) {
+                    val mid = (lo + hi) / 2
+                    if (widthAt(styleAt(mid)) <= room) lo = mid else hi = mid
+                }
+                TabFit(TAB_PADDING_MIN, styleAt(lo))
             }
         }
     }
