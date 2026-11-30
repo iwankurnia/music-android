@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Widgets (the extras track). widget_now_playing and widget_description live in strings.xml. -->
+<resources>
+    <string name="widget_compact">Now playing, small</string>
+    <string name="widget_compact_description">Song, round artwork and play</string>
+    <string name="widget_radio">Radio favourites</string>
+    <string name="widget_radio_description">Your favourite stations, one tap to play</string>
+    <string name="widget_nothing_playing">Nothing playing</string>
+    <string name="widget_choose_music">Tap to choose music</string>
+    <string name="widget_open_now_playing">Open Now Playing</string>
+    <string name="widget_previous">Previous song</string>
+    <string name="widget_next">Next song</string>
+    <string name="widget_play">Play</string>
+    <string name="widget_pause">Pause</string>
+    <string name="widget_radio_label">Radio</string>
+    <string name="widget_radio_empty">Star stations in Radio to see them here</string>
+</resources>
