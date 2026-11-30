@@ -39,6 +39,8 @@ object ScanRegistry {
     val state = MutableStateFlow(ScanState())
     @Volatile
     var fullScan: suspend (Context) -> Unit = { _ -> }
+    @Volatile
+    var nasSources: suspend (Context) -> List<NasSource> = { _ -> emptyList() }
     fun stateFlow(): StateFlow<ScanState> = state
 
     /**
