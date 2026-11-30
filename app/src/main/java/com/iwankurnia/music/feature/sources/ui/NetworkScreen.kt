@@ -79,6 +79,7 @@ import com.iwankurnia.music.feature.sources.downloads.Downloads
 import com.iwankurnia.music.feature.sources.nas.NasShare
 import com.iwankurnia.music.feature.sources.scan.NasScanner
 import com.iwankurnia.music.feature.sources.shares.FilesShares
+import com.iwankurnia.music.feature.sources.shares.NasInclusion
 import com.iwankurnia.music.feature.sources.shares.SharesStatus
 import com.iwankurnia.music.nav.AlbumRoute
 import com.iwankurnia.music.nav.ArtistRoute
@@ -105,10 +106,11 @@ fun NetworkScreen(nav: NavController) {
     LaunchedEffect(Unit) { FilesShares.refresh(context) }
 
     val shares = (status as? SharesStatus.Ready)?.shares.orEmpty()
-    val included = settings?.nasLocations.orEmpty()
+    val s0 = settings
+    fun isOn(id: String) = s0 != null && NasInclusion.isOn(s0, id)
     var selected by rememberSaveable { mutableStateOf<String?>(null) }
     var folder by rememberSaveable { mutableStateOf("") }
-    val browse = shares.firstOrNull { it.id == selected && it.id in included } ?: shares.firstOrNull { it.id in included }
+    val browse = shares.firstOrNull { it.id == selected && isOn(it.id) } ?: shares.firstOrNull { isOn(it.id) }
 
     BackHandler(enabled = folder.isNotEmpty()) { folder = folder.substringBeforeLast('/', "") }
 
@@ -120,7 +122,7 @@ fun NetworkScreen(nav: NavController) {
         is SharesStatus.Failed -> "Files didn't answer"
         is SharesStatus.Ready -> if (s.shares.isEmpty()) "No shares in Files yet" else {
             val n = s.shares.size
-            val k = s.shares.count { it.id in included }
+            val k = s.shares.count { isOn(it.id) }
             "${if (n == 1) "1 share" else "$n shares"} from Files · $k in the library"
         }
     }
@@ -197,7 +199,7 @@ fun NetworkScreen(nav: NavController) {
                                 item {
                                     ShareRow(
                                         share = share,
-                                        on = share.id in included,
+                                        on = isOn(share.id),
                                         count = counts[share.id] ?: 0,
                                         scan = scans[share.id] ?: ShareScan(),
                                         scanning = scanState.running && scanState.stage == share.name,
@@ -205,9 +207,7 @@ fun NetworkScreen(nav: NavController) {
                                         onEdit = { FilesShares.openAddLocation(context, share.id) },
                                         onToggle = { on ->
                                             scope.launch {
-                                                SettingsStore.update(context) {
-                                                    it.copy(nasLocations = if (on) it.nasLocations + share.id else it.nasLocations - share.id)
-                                                }
+                                                SettingsStore.update(context) { NasInclusion.set(it, share.id, on) }
                                                 if (on) NasScanner.rescan(context, setOf(share.id)) else NasScanner.purgeLater(context)
                                             }
                                         },

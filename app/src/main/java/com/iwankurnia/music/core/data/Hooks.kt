@@ -30,21 +30,4 @@ object Hooks {
 
     /** Display name of a Files location id ("Home NAS"), or null when unknown. */
     @Volatile var nasName: (String) -> String? = { null }
-
-    /**
-     * The network shares Files shares with Music, for Welcome's sources step and Settings' summary
-     * (empty when Files is missing, too old or switched off). Asks Files afresh. A share is in the
-     * library when its id is in `AppSettings.nasLocations`; new shares are added there by default.
-     */
-    @Volatile var nasShares: suspend (Context) -> List<NasShareInfo> = { emptyList() }
 }
-
-/** A network share as other screens list it: "Home NAS", "SMB · /Music", 612 songs. */
-data class NasShareInfo(
-    val id: String,
-    val name: String,
-    /** Protocol and folder: "SMB · /media/Music". */
-    val summary: String,
-    val songCount: Int,
-    val included: Boolean,
-)

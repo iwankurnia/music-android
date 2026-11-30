@@ -19,6 +19,7 @@ import com.iwankurnia.music.feature.sources.nas.NasEntry
 import com.iwankurnia.music.feature.sources.nas.NasPaths
 import com.iwankurnia.music.feature.sources.nas.NasShare
 import com.iwankurnia.music.feature.sources.shares.FilesShares
+import com.iwankurnia.music.feature.sources.shares.NasInclusion
 import com.iwankurnia.music.feature.sources.shares.SharesStatus
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -75,7 +76,8 @@ object NasScanner : ExtraScanner {
         scope.launch {
             mutex.withLock {
                 val s = FilesShares.status.value as? SharesStatus.Ready ?: return@withLock
-                purge(app, s.shares.map { it.id }.toSet(), SettingsStore.get(app).nasLocations)
+                val settings = SettingsStore.get(app)
+                purge(app, s.shares.map { it.id }.toSet()) { NasInclusion.isOn(settings, it) }
             }
         }
     }
@@ -83,15 +85,15 @@ object NasScanner : ExtraScanner {
     private suspend fun run(context: Context, only: Set<String>?, progress: (ScanState) -> Unit): Int {
         val status = FilesShares.refresh(context)
         val settings = SettingsStore.get(context)
-        val included = settings.nasLocations
+        val isOn = { id: String -> NasInclusion.isOn(settings, id) }
         if (status !is SharesStatus.Ready) {
-            if (included.isNotEmpty()) progress(ScanState(running = true, stage = "Network shares", error = statusMessage(status)))
+            if (status != SharesStatus.Missing || hasNasSongs()) progress(ScanState(running = true, stage = "Network shares", error = statusMessage(status)))
             return 0
         }
-        purge(context, status.shares.map { it.id }.toSet(), included)
+        purge(context, status.shares.map { it.id }.toSet(), isOn)
         var total = 0
         var lastError: String? = null
-        for (share in status.shares.filter { it.id in included && (only == null || it.id in only) }) {
+        for (share in status.shares.filter { isOn(it.id) && (only == null || it.id in only) }) {
             coroutineContext.ensureActive()
             val before = SourcesPrefs.scan(context, share.id)
             SourcesPrefs.setScan(context, share.id, before.copy(running = true))
@@ -122,13 +124,16 @@ object NasScanner : ExtraScanner {
         else -> null
     }
 
-    private fun purge(context: Context, inFiles: Set<String>, included: Set<String>) {
+    private fun hasNasSongs(): Boolean =
+        Library.db.rawQuery("SELECT 1 FROM songs WHERE source = 'NAS' LIMIT 1", null).use { it.moveToFirst() }
+
+    private fun purge(context: Context, inFiles: Set<String>, isOn: (String) -> Boolean) {
         val inDb = Library.db.rawQuery("SELECT DISTINCT source_id FROM songs WHERE source = 'NAS'", null).use { c ->
             buildList { while (c.moveToNext()) add(c.getString(0)) }
         }
         var changed = false
         for (id in inDb) {
-            if (id in inFiles && id in included) continue
+            if (id in inFiles && isOn(id)) continue
             val ids = Library.db.rawQuery("SELECT id FROM songs WHERE source = 'NAS' AND source_id = ?", arrayOf(id)).use { c ->
                 buildList { while (c.moveToNext()) add(c.getLong(0)) }
             }

@@ -17,6 +17,8 @@ data class ScanState(
     val error: String? = null,
 )
 
+data class NasSource(val id: String, val name: String, val detail: String)
+
 /** A source that adds songs to the library beyond the phone's own (the sources track's NAS scan). */
 interface ExtraScanner {
     /** Scans and writes songs with [Library.upsertSongs]; reports progress; returns songs found. */
@@ -33,5 +35,7 @@ object ScanRegistry {
     val state = MutableStateFlow(ScanState())
     @Volatile
     var fullScan: suspend (Context) -> Unit = { _ -> }
+    @Volatile
+    var nasSources: suspend (Context) -> List<NasSource> = { _ -> emptyList() }
     fun stateFlow(): StateFlow<ScanState> = state
 }

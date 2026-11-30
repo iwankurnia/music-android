@@ -4,7 +4,7 @@ import android.app.Application
 import android.content.Context
 import com.iwankurnia.music.core.data.Hooks
 import com.iwankurnia.music.core.data.Library
-import com.iwankurnia.music.core.data.NasShareInfo
+import com.iwankurnia.music.core.data.NasSource
 import com.iwankurnia.music.core.data.ScanRegistry
 import com.iwankurnia.music.core.data.SettingsStore
 import com.iwankurnia.music.core.player.MediaSources
@@ -47,7 +47,7 @@ object SourcesModule {
         Hooks.openNas = { _, uri -> openNas(uri) }
         Hooks.writeNas = { _, uri, file -> writeNas(uri, file) }
         Hooks.nasName = { id -> FilesShares.find(id)?.name ?: SourcesPrefs.name(app, id) }
-        Hooks.nasShares = { ctx -> nasShares(ctx) }
+        ScanRegistry.nasSources = { ctx -> nasSources(ctx) }
 
         // A share added in Files while Music runs goes into the library and gets scanned.
         FilesShares.onNewShares = { ctx, ids ->
@@ -82,13 +82,15 @@ object SourcesModule {
         Unit
     }
 
-    private suspend fun nasShares(context: Context): List<NasShareInfo> {
+    /** Welcome's list: "From Files · SMB · /Music · 612 songs". */
+    private suspend fun nasSources(context: Context): List<NasSource> {
         val status = FilesShares.refresh(context)
         val shares = (status as? SharesStatus.Ready)?.shares ?: return emptyList()
-        val included = SettingsStore.get(context).nasLocations
         val counts = withContext(Dispatchers.IO) { songCounts() }
         return shares.map { s ->
-            NasShareInfo(s.id, s.name, "${s.protocol.label} · ${s.displayPath}", counts[s.id] ?: 0, s.id in included)
+            val n = counts[s.id] ?: 0
+            val songs = when (n) { 0 -> ""; 1 -> " · 1 song"; else -> " · ${String.format(java.util.Locale.UK, "%,d", n)} songs" }
+            NasSource(s.id, s.name, "From Files · ${s.protocol.label} · ${s.displayPath}$songs")
         }
     }
 

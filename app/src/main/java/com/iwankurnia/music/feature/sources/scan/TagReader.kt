@@ -73,23 +73,34 @@ object TagReader {
         }
     }
 
-    /** Where an album's cached art lives: filesDir/art/<hash>.jpg. */
-    fun artFile(artDir: File, albumKey: String): File = File(artDir, md5(albumKey) + ".jpg")
+    /**
+     * Where an album's cached art lives: filesDir/art/<sha-1 hex of albumKey>.jpg, the library
+     * track's convention, so phone and NAS songs of one album share it.
+     */
+    fun artFile(artDir: File, albumKey: String): File = File(artDir, sha1(albumKey) + ".jpg")
 
-    /** Saves [bytes] (any image format) as a JPEG no bigger than 800 px. True when it worked. */
+    /** Saves [bytes] (any image format) as a JPEG no bigger than [MAX_ART] px. True when it worked. */
     fun saveArt(bytes: ByteArray, target: File): Boolean = runCatching {
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
         if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return false
         var sample = 1
-        while (maxOf(bounds.outWidth, bounds.outHeight) / (sample * 2) >= 800) sample *= 2
-        val bmp = BitmapFactory.decodeByteArray(bytes, 0, bytes.size, BitmapFactory.Options().apply { inSampleSize = sample }) ?: return false
+        while (maxOf(bounds.outWidth, bounds.outHeight) / (sample * 2) >= MAX_ART) sample *= 2
+        val decoded = BitmapFactory.decodeByteArray(bytes, 0, bytes.size, BitmapFactory.Options().apply { inSampleSize = sample }) ?: return false
+        val longest = maxOf(decoded.width, decoded.height)
+        val bmp = if (longest <= MAX_ART) decoded else Bitmap.createScaledBitmap(
+            decoded, decoded.width * MAX_ART / longest, decoded.height * MAX_ART / longest, true,
+        ).also { if (it !== decoded) decoded.recycle() }
         target.parentFile?.mkdirs()
         val tmp = File(target.parentFile, target.name + ".tmp")
         FileOutputStream(tmp).use { bmp.compress(Bitmap.CompressFormat.JPEG, 90, it) }
         bmp.recycle()
         tmp.renameTo(target)
     }.getOrDefault(false)
+
+    const val MAX_ART = 600
+
+    fun sha1(s: String): String = MessageDigest.getInstance("SHA-1").digest(s.toByteArray()).joinToString("") { "%02x".format(it) }
 
     fun md5(s: String): String = MessageDigest.getInstance("MD5").digest(s.toByteArray()).joinToString("") { "%02x".format(it) }
 }

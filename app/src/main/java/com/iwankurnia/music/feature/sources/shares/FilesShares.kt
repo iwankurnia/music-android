@@ -164,7 +164,7 @@ object FilesShares {
                 val seen = SourcesPrefs.seenShares(context)
                 val fresh = SharesRows.newlySeen(s.shares.map { it.id }, seen)
                 if (fresh.isNotEmpty()) {
-                    SettingsStore.update(context) { it.copy(nasLocations = it.nasLocations + fresh) }
+                    SettingsStore.update(context) { NasInclusion.includeNew(it, fresh) }
                     SourcesPrefs.setSeenShares(context, seen + fresh)
                     runCatching { onNewShares(context, fresh) }
                 }
