@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Add to playlist</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,100..1000&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}a:hover{color:inherit}
+button,input{font:inherit;color:inherit}
+button{background:none;border:0;padding:0;cursor:pointer;text-align:left}
+.dark{--card:#26292c;--chip:#2e3235;--tx:#eef0f1;--mu:#a9b0b5;--ol:#8a9297;--ac:#ffb68a;--on:#3a1d0b;--co:#5a3420;--onco:#ffdcc6;--dim:rgba(0,0,0,.62);--sheet:#1d2022}
+.light{--card:#F3EEEB;--chip:#ECE6E2;--tx:#1C1B1C;--mu:#5F5A5C;--ol:#7A7375;--ac:#9A4F24;--on:#FFFFFF;--co:#FFDBC9;--onco:#331200;--dim:rgba(30,20,15,.42);--sheet:#FFFFFF}
+.dark.blue{--sheet:#1f2227;--card:#282b30;--ac:#A8C7FA;--on:#062E6F;--co:#284777;--onco:#D6E3FF}
+.light.blue{--card:#F0F0F7;--chip:#E8E8F0;--ac:#415F91;--on:#FFFFFF;--co:#D6E3FF;--onco:#001B3E}
+.dark.green{--sheet:#1e221d;--card:#272c26;--ac:#A5D395;--on:#11380D;--co:#275021;--onco:#C1F0AF}
+.light.green{--card:#EFF3E9;--chip:#E8ECE3;--ac:#3B6939;--on:#FFFFFF;--co:#BCF0B4;--onco:#002204}
+.app{width:390px;height:844px;position:relative;overflow:hidden;color:var(--tx);font-family:'Roboto Flex',Roboto,system-ui,sans-serif}
+.grp{display:flex;flex-direction:column;gap:2px}
+.row{min-height:66px;padding:8px 16px 8px 8px;box-sizing:border-box;background:var(--card);border-radius:6px;display:flex;align-items:center;gap:12px;width:100%}
+.grp > :first-child{border-radius:22px 22px 6px 6px}
+.grp > :last-child{border-radius:6px 6px 22px 22px}
+.row.on{background:var(--co);color:var(--onco)}
+.row.on .t2{color:var(--onco)}
+.ic{width:50px;height:50px;border-radius:16px;flex:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;overflow:hidden}
+.ic span{display:block}
+.txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.t1{font-size:16px;font-weight:600}
+.t2{font-size:13px;color:var(--mu);font-variant-numeric:tabular-nums}
+.chk{width:26px;height:26px;border-radius:13px;border:2px solid var(--ol);box-sizing:border-box;display:flex;align-items:center;justify-content:center;flex:none}
+.row.on .chk{background:var(--ac);border-color:var(--ac);color:var(--on)}
+.a1{background:linear-gradient(160deg,#f7c58a 0%,#ee8a5f 45%,#7a3b5c 100%)}
+.a2{background:linear-gradient(200deg,#9ad7f2 0%,#3f7fb0 55%,#1d2f52 100%)}
+.a3{background:radial-gradient(circle at 30% 30%,#c8ec9a 0%,#5fa548 50%,#24502a 100%)}
+.a4{background:radial-gradient(circle at 70% 75%,#ff8a5c 0%,#6b3b5a 45%,#2a2240 100%)}
+.a5{background:radial-gradient(circle at 70% 20%,#ffe0ec 0%,#ffb3cf 35%,#a2456e 100%)}
+.a6{background:linear-gradient(135deg,#f1ddb0 0%,#d9a85f 50%,#8a5a2b 100%)}
+.a7{background:linear-gradient(135deg,#d0d6da 0%,#7d878d 55%,#3b4246 100%)}
+.a8{background:conic-gradient(from 200deg at 60% 60%,#d6c2ff,#7c5cc4,#3a2d52,#d6c2ff)}
+</style>
+</helmet>
+<div class="app {{tc}}">
+  <div aria-hidden="true" style="position: absolute; inset: 0;">
+    <dc-import name="NowPlaying" theme="{{themeName}}" scheme="{{schemeName}}" hint-size="390px,844px"></dc-import>
+  </div>
+  <a href="{{L}}NowPlaying.dc.html" aria-label="Close" style="position: absolute; inset: 0; background: var(--dim);"></a>
+
+  <section role="dialog" aria-modal="true" aria-label="Add to playlist" style="position: absolute; left: 8px; right: 8px; bottom: 8px; padding: 10px 12px 22px; border-radius: 34px; background: var(--sheet); display: flex; flex-direction: column; gap: 14px;">
+    <span aria-hidden="true" style="width: 36px; height: 4px; border-radius: 2px; background: var(--ol); opacity: .6; align-self: center;"></span>
+    <div style="padding: 0 8px; display: flex; flex-direction: column; gap: 4px;">
+      <h2 style="margin: 0; font-size: 24px; font-weight: 750;">Add to playlist</h2>
+      <p style="margin: 0; font-size: 14px; color: var(--mu);">Low Tide FM · Kite Radio</p>
+    </div>
+
+    <sc-if value="{{naming}}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; gap: 8px; align-items: center; padding: 8px 8px 8px 18px; border-radius: 24px; background: var(--card);">
+        <label for="atp-name" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);">New playlist name</label>
+        <input id="atp-name" value="Rainy evenings" style="flex: 1; min-width: 0; border: 0; outline: 0; background: none; font-size: 16px;">
+        <button onClick="{{create}}" style="height: 44px; padding: 0 18px; border-radius: 22px; background: var(--ac); color: var(--on); font-size: 14px; font-weight: 650;">Create</button>
+      </div>
+    </sc-if>
+    <sc-if value="{{notNaming}}" hint-placeholder-val="{{ true }}">
+      <button onClick="{{openName}}" style="height: 56px; border-radius: 28px; background: var(--card); display: flex; align-items: center; gap: 12px; padding: 0 18px; font-size: 16px; font-weight: 600;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>New playlist</button>
+    </sc-if>
+
+    <div class="grp" role="group" aria-label="Your playlists">
+      <sc-for list="{{lists}}" as="p" hint-placeholder-count="4">
+        <button class="row {{p.cls}}" role="checkbox" aria-checked="{{p.on}}" onClick="{{p.flip}}">
+          <span class="ic"><span class="{{p.m1}}"></span><span class="{{p.m2}}"></span><span class="{{p.m3}}"></span><span class="{{p.m4}}"></span></span>
+          <span class="txt"><span class="t1">{{p.name}}</span><span class="t2">{{p.sub}}</span></span>
+          <span class="chk" aria-hidden="true"><sc-if value="{{p.on}}" hint-placeholder-val="{{ false }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></sc-if></span>
+        </button>
+      </sc-for>
+    </div>
+    <p style="margin: 0; padding: 0 8px; font-size: 13px; color: var(--mu);">Smart playlists fill themselves from their rules, so they aren't listed here.</p>
+    <div style="display: flex; justify-content: center;">
+      <a href="{{L}}NowPlaying.dc.html" style="height: 52px; padding: 0 36px; border-radius: 26px; background: var(--ac); color: var(--on); font-size: 15px; font-weight: 650; display: inline-flex; align-items: center;">Done</a>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["Dark","Light"],"default":"Dark"},"scheme":{"editor":"enum","options":["Apricot","Blue","Green"],"default":"Apricot"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { naming: false, on: ['commute'], extra: [] };
+  }
+  renderVals() {
+    const lt = this.props.theme === 'Light';
+    const sc = this.props.scheme || 'Apricot';
+    const s = this.state;
+    const base = [
+      { id: 'commute', name: 'Commute', sub: '40 songs · downloaded', m: ['a4', 'a2', 'a1', 'a8'] },
+      { id: 'sunday', name: 'Sunday morning', sub: '22 songs', m: ['a3', 'a6', 'a7', 'a5'] },
+      { id: 'bali', name: 'Road trip Bali', sub: '64 songs', m: ['a5', 'a1', 'a2', 'a3'] },
+      { id: 'late', name: 'Late night drives', sub: '9 songs', m: ['a8', 'a4', 'a7', 'a2'] }
+    ];
+    const all = s.extra.concat(base);
+    return {
+      tc: (lt ? 'light ' : 'dark ') + sc.toLowerCase(),
+      L: lt ? 'Light' : '', themeName: lt ? 'Light' : 'Dark', schemeName: sc,
+      naming: s.naming, notNaming: !s.naming,
+      openName: () => this.setState({ naming: true }),
+      create: () => this.setState({ naming: false, extra: [{ id: 'rain', name: 'Rainy evenings', sub: 'New · 1 song', m: ['a4', 'a4', 'a4', 'a4'] }], on: s.on.concat(['rain']) }),
+      lists: all.map((p) => {
+        const on = s.on.indexOf(p.id) >= 0;
+        return { name: p.name, sub: on && p.id === 'commute' ? 'Already has this song · ' + p.sub : p.sub, on: on, cls: on ? 'on' : '', m1: p.m[0], m2: p.m[1], m3: p.m[2], m4: p.m[3], flip: () => this.setState({ on: on ? s.on.filter((x) => x !== p.id) : s.on.concat([p.id]) }) };
+      })
+    };
+  }
+}
+</script>
+</body>
+</html>

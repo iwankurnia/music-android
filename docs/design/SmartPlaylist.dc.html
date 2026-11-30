@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Smart playlist rules</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,100..1000&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}a:hover{color:inherit}
+button,input,select{font:inherit;color:inherit}
+button{background:none;border:0;padding:0;cursor:pointer;text-align:left}
+.dark{--bg:#101314;--card:#1a1d1f;--chip:#24282b;--tx:#eef0f1;--mu:#a9b0b5;--ui:#c9cfd3;--ol:#8a9297;--ac:#ffb68a;--on:#3a1d0b;--co:#5a3420;--onco:#ffdcc6}
+.light{--bg:#FBF8F6;--card:#F3EEEB;--chip:#ECE6E2;--tx:#1C1B1C;--mu:#5F5A5C;--ui:#4D484A;--ol:#7A7375;--ac:#9A4F24;--on:#FFFFFF;--co:#FFDBC9;--onco:#331200}
+.dark.blue{--bg:#111318;--card:#1D2024;--chip:#282A2F;--ac:#A8C7FA;--on:#062E6F;--co:#284777;--onco:#D6E3FF}
+.light.blue{--bg:#F9F9FF;--card:#F0F0F7;--chip:#E8E8F0;--ac:#415F91;--on:#FFFFFF;--co:#D6E3FF;--onco:#001B3E}
+.dark.green{--bg:#10140F;--card:#1C201B;--chip:#262B25;--ac:#A5D395;--on:#11380D;--co:#275021;--onco:#C1F0AF}
+.light.green{--bg:#F7FBF1;--card:#EFF3E9;--chip:#E8ECE3;--ac:#3B6939;--on:#FFFFFF;--co:#BCF0B4;--onco:#002204}
+.app{width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--tx);font-family:'Roboto Flex',Roboto,system-ui,sans-serif}
+.scroll{position:absolute;inset:0;overflow-y:auto;scrollbar-width:none}
+.col{padding:0 12px 60px;box-sizing:border-box;display:flex;flex-direction:column;gap:16px}
+.head{height:263px;margin-bottom:16px;padding:56px 8px 0;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;will-change:transform,opacity}
+.h1{margin:0;font-size:52px;line-height:56px;font-weight:800;letter-spacing:-1px}
+.sub{margin:8px 0 0;font-size:16px;line-height:22px;color:var(--mu);font-variant-numeric:tabular-nums}
+.circ{width:44px;height:44px;border-radius:22px;background:var(--chip);display:flex;align-items:center;justify-content:center;flex:none}
+.cap{margin:0;padding:0 8px;font-size:13px;font-weight:650;letter-spacing:.6px;text-transform:uppercase;color:var(--ac)}
+.field{display:flex;flex-direction:column;gap:6px;padding:12px 18px;border-radius:22px;background:var(--card)}
+.field label{font-size:12px;font-weight:650;color:var(--mu)}
+.field input{border:0;outline:0;background:none;font-size:17px;padding:0}
+.segs{display:flex;padding:4px;border-radius:26px;background:var(--chip);align-self:center}
+.seg{height:44px;padding:0 20px;border-radius:22px;font-size:14px;font-weight:600;color:var(--ui);display:flex;align-items:center}
+.seg.on{background:var(--co);color:var(--onco)}
+.grp{display:flex;flex-direction:column;gap:2px}
+.rule{padding:10px 6px 10px 12px;background:var(--card);border-radius:6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.grp > :first-child{border-radius:22px 22px 6px 6px}
+.grp > :last-child{border-radius:6px 6px 22px 22px}
+.tok{height:40px;padding:0 14px;border-radius:20px;background:var(--chip);font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:4px}
+.tok.v{background:var(--co);color:var(--onco)}
+.x{width:40px;height:40px;border-radius:20px;display:flex;align-items:center;justify-content:center;color:var(--mu);margin-left:auto}
+</style>
+</helmet>
+<div class="app {{tc}}">
+  <div class="scroll" onScroll="{{onScroll}}">
+    <div class="col">
+      <header class="head" style="transform: translateY({{shift}}px); opacity: {{alpha}};">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin: 0 -8px;">
+          <a href="{{L}}Playlists.dc.html" aria-label="Cancel" class="circ"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></a>
+          <a href="{{L}}PlaylistSmart.dc.html" style="height: 44px; padding: 0 22px; border-radius: 22px; background: var(--ac); color: var(--on); display: inline-flex; align-items: center; font-size: 15px; font-weight: 650;">Save</a>
+        </div>
+        <div>
+          <h1 class="h1">Smart playlist</h1>
+          <p class="sub">{{count}} songs match right now</p>
+        </div>
+      </header>
+
+      <div class="field" style="margin-top: -16px;">
+        <label for="sp-name">Name</label>
+        <input id="sp-name" value="Jazz I keep coming back to">
+      </div>
+
+      <div class="segs" role="radiogroup" aria-label="Songs must match">
+        <button class="seg {{allCls}}" role="radio" aria-checked="{{all}}" onClick="{{setAll}}">All rules</button>
+        <button class="seg {{anyCls}}" role="radio" aria-checked="{{any}}" onClick="{{setAny}}">Any rule</button>
+      </div>
+
+      <h2 class="cap">Rules</h2>
+      <div class="grp">
+        <sc-for list="{{rules}}" as="r" hint-placeholder-count="3">
+          <div class="rule">
+            <button class="tok">{{r.field}}<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9.5l6 6 6-6"></path></svg></button>
+            <button class="tok">{{r.op}}</button>
+            <button class="tok v">{{r.value}}</button>
+            <button class="x" aria-label="Remove rule {{r.field}}" onClick="{{r.remove}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 12h12"></path></svg></button>
+          </div>
+        </sc-for>
+      </div>
+      <button onClick="{{add}}" style="align-self: center; height: 48px; padding: 0 22px; border-radius: 24px; background: var(--chip); display: inline-flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 650;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Add a rule</button>
+
+      <h2 class="cap">Limit and order</h2>
+      <div class="grp">
+        <div class="rule"><span style="font-size: 15px; padding-left: 6px;">Keep</span><button class="tok v">50 songs</button><span style="font-size: 15px;">by</span><button class="tok">Most played</button></div>
+        <div class="rule"><span style="font-size: 15px; padding-left: 6px;">Leave out songs shorter than</span><button class="tok v">1 min</button></div>
+      </div>
+      <p style="margin: 0; padding: 0 8px; font-size: 13px; line-height: 1.45; color: var(--mu);">Fields: title, artist, album, genre, year, added, last played, play count, skips, favourite, source (phone, SD, NAS, downloaded), format and bit depth.</p>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["Dark","Light"],"default":"Dark"},"scheme":{"editor":"enum","options":["Apricot","Blue","Green"],"default":"Apricot"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { y: 0, all: true, rules: [
+      { id: 1, field: 'Genre', op: 'is', value: 'Jazz' },
+      { id: 2, field: 'Play count', op: 'at least', value: '5' },
+      { id: 3, field: 'Last played', op: 'within', value: '60 days' }
+    ], next: 4 };
+  }
+  renderVals() {
+    const lt = this.props.theme === 'Light';
+    const sc = this.props.scheme || 'Apricot';
+    const s = this.state;
+    const y = Math.max(0, s.y);
+    const counts = [512, 96, 37, 21, 14];
+    return {
+      tc: (lt ? 'light ' : 'dark ') + sc.toLowerCase(),
+      L: lt ? 'Light' : '',
+      onScroll: (e) => this.setState({ y: e.currentTarget.scrollTop }),
+      shift: (y * 0.3).toFixed(1),
+      alpha: Math.max(0, Math.min(1, 1 - y / (263 * 0.6))).toFixed(3),
+      count: s.all ? counts[Math.min(s.rules.length, 4)] : 268,
+      all: s.all, any: !s.all, allCls: s.all ? 'on' : '', anyCls: s.all ? '' : 'on',
+      setAll: () => this.setState({ all: true }), setAny: () => this.setState({ all: false }),
+      rules: s.rules.map((r) => ({ ...r, remove: () => this.setState({ rules: s.rules.filter((z) => z.id !== r.id) }) })),
+      add: () => this.setState({ rules: s.rules.concat([{ id: s.next, field: 'Source', op: 'is', value: 'Home NAS' }]), next: s.next + 1 })
+    };
+  }
+}
+</script>
+</body>
+</html>

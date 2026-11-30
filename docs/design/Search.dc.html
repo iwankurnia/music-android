@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Search music</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,100..1000&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}a:hover{color:inherit}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}
+.dark{--bg:#101314;--card:#1a1d1f;--chip:#24282b;--tx:#eef0f1;--mu:#a9b0b5;--ui:#c9cfd3;--ac:#ffb68a;--on:#3a1d0b;--co:#5a3420;--onco:#ffdcc6}
+.light{--bg:#FBF8F6;--card:#F3EEEB;--chip:#ECE6E2;--tx:#1C1B1C;--mu:#5F5A5C;--ui:#4D484A;--ac:#9A4F24;--on:#FFFFFF;--co:#FFDBC9;--onco:#331200}
+.dark.blue{--bg:#111318;--card:#1D2024;--chip:#282A2F;--ac:#A8C7FA;--on:#062E6F;--co:#284777;--onco:#D6E3FF}
+.light.blue{--bg:#F9F9FF;--card:#F0F0F7;--chip:#E8E8F0;--ac:#415F91;--on:#FFFFFF;--co:#D6E3FF;--onco:#001B3E}
+.dark.green{--bg:#10140F;--card:#1C201B;--chip:#262B25;--ac:#A5D395;--on:#11380D;--co:#275021;--onco:#C1F0AF}
+.light.green{--bg:#F7FBF1;--card:#EFF3E9;--chip:#E8ECE3;--ac:#3B6939;--on:#FFFFFF;--co:#BCF0B4;--onco:#002204}
+.app{width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--tx);font-family:'Roboto Flex',Roboto,system-ui,sans-serif}
+.circ{width:44px;height:44px;border-radius:22px;background:var(--chip);display:flex;align-items:center;justify-content:center;flex:none}
+.chip{height:40px;padding:0 14px;border-radius:20px;background:var(--chip);font-size:13px;font-weight:600;color:var(--ui);white-space:nowrap;flex:none;display:inline-flex;align-items:center}
+.chip.on{background:var(--co);color:var(--onco)}
+.cap{margin:0;padding:0 8px;font-size:13px;font-weight:650;letter-spacing:.6px;text-transform:uppercase;color:var(--ac)}
+.grp{display:flex;flex-direction:column;gap:2px}
+.row{min-height:64px;padding:8px 14px 8px 8px;box-sizing:border-box;background:var(--card);border-radius:6px;display:flex;align-items:center;gap:12px;width:100%}
+.grp > :first-child{border-radius:22px 22px 6px 6px}
+.grp > :last-child{border-radius:6px 6px 22px 22px}
+.grp > :only-child{border-radius:22px}
+.th{width:48px;height:48px;border-radius:14px;flex:none}
+.txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.t1{font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t2{font-size:13px;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+mark{background:none;color:var(--ac);font-weight:750}
+.a2{background:linear-gradient(200deg,#9ad7f2 0%,#3f7fb0 55%,#1d2f52 100%)}
+.a4{background:radial-gradient(circle at 70% 75%,#ff8a5c 0%,#6b3b5a 45%,#2a2240 100%)}
+.a6{background:linear-gradient(135deg,#f1ddb0 0%,#d9a85f 50%,#8a5a2b 100%)}
+.cookie{clip-path:polygon(100.0% 50.0%,98.7% 54.3%,95.6% 58.0%,92.2% 61.3%,90.0% 64.6%,89.6% 68.5%,90.1% 73.1%,90.1% 78.1%,88.3% 82.1%,84.6% 84.6%,79.8% 85.5%,75.1% 85.8%,71.3% 86.9%,68.5% 89.6%,65.8% 93.5%,62.7% 97.2%,58.7% 99.2%,54.3% 98.7%,50.0% 96.3%,46.2% 93.5%,42.6% 91.9%,38.7% 92.2%,34.2% 93.5%,29.3% 94.3%,25.0% 93.3%,21.9% 90.1%,20.2% 85.5%,19.1% 80.9%,17.4% 77.4%,14.2% 75.1%,9.9% 73.1%,5.7% 70.7%,3.0% 67.1%,2.8% 62.7%,4.4% 58.0%,6.5% 53.8%,7.4% 50.0%,6.5% 46.2%,4.4% 42.0%,2.8% 37.3%,3.0% 32.9%,5.7% 29.3%,9.9% 26.9%,14.2% 24.9%,17.4% 22.6%,19.1% 19.1%,20.2% 14.5%,21.9% 9.9%,25.0% 6.7%,29.3% 5.7%,34.2% 6.5%,38.7% 7.8%,42.6% 8.1%,46.2% 6.5%,50.0% 3.7%,54.3% 1.3%,58.7% 0.8%,62.7% 2.8%,65.8% 6.5%,68.5% 10.4%,71.3% 13.1%,75.1% 14.2%,79.8% 14.5%,84.6% 15.4%,88.3% 17.9%,90.1% 21.9%,90.1% 26.9%,89.6% 31.5%,90.0% 35.4%,92.2% 38.7%,95.6% 42.0%,98.7% 45.7%)}
+</style>
+</helmet>
+<div class="app {{tc}}">
+  <div style="position: absolute; inset: 0; overflow-y: auto; scrollbar-width: none;">
+    <div style="padding: 52px 12px 200px; box-sizing: border-box; display: flex; flex-direction: column; gap: 18px;">
+      <div style="display: flex; align-items: center; gap: 8px;">
+        <a href="{{L}}Main.dc.html" aria-label="Back" class="circ"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></a>
+        <label style="flex: 1; height: 56px; border-radius: 28px; background: var(--chip); display: flex; align-items: center; gap: 10px; padding: 0 8px 0 18px; box-sizing: border-box;">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" style="color: var(--mu);"><circle cx="11" cy="11" r="6.5"></circle><path d="M16 16l4.5 4.5"></path></svg>
+          <span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);">Search songs, albums, artists, radio and lyrics</span>
+          <input value="{{q}}" onChange="{{type}}" placeholder="Songs, albums, artists, lyrics" style="flex: 1; min-width: 0; border: 0; outline: 0; background: none; color: var(--tx); font: inherit; font-size: 17px;">
+          <button aria-label="Clear" onClick="{{clear}}" style="width: 40px; height: 40px; border-radius: 20px; display: flex; align-items: center; justify-content: center; color: var(--mu);"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+        </label>
+      </div>
+
+      <div role="group" aria-label="Search in" style="display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none;">
+        <sc-for list="{{filters}}" as="f" hint-placeholder-count="6">
+          <button class="chip {{f.cls}}" aria-pressed="{{f.on}}" onClick="{{f.pick}}">{{f.label}}</button>
+        </sc-for>
+      </div>
+
+      <h2 class="cap">Top result</h2>
+      <a href="{{L}}Artist.dc.html" style="display: flex; align-items: center; gap: 16px; padding: 14px; border-radius: 28px; background: var(--co); color: var(--onco);">
+        <span class="cookie a4" style="width: 76px; height: 76px; flex: none;"></span>
+        <span style="display: flex; flex-direction: column; gap: 4px;">
+          <span style="font-size: 22px; font-weight: 750;"><mark style="color: inherit; text-decoration: underline; text-underline-offset: 4px;">Kite</mark> Radio</span>
+          <span style="font-size: 14px;">Artist · 2 albums · 19 songs</span>
+        </span>
+      </a>
+
+      <h2 class="cap">Songs</h2>
+      <div class="grp">
+        <a href="{{L}}NowPlaying.dc.html" class="row"><span class="th a4"></span><span class="txt"><span class="t1">Low Tide FM</span><span class="t2"><mark>Kite</mark> Radio · Monsoon Static</span></span></a>
+        <a href="{{L}}NowPlaying.dc.html" class="row"><span class="th a2"></span><span class="txt"><span class="t1">Harbour Static</span><span class="t2"><mark>Kite</mark> Radio · Night Ferry EP</span></span></a>
+        <a href="{{L}}Lyrics.dc.html" class="row"><span class="th a6"></span><span class="txt"><span class="t1">Anchor Song</span><span class="t2">In the lyrics: “paper <mark>kite</mark>s over the harbour”</span></span></a>
+      </div>
+
+      <h2 class="cap">Radio</h2>
+      <div class="grp">
+        <a href="{{L}}RadioPlaying.dc.html" class="row"><span class="cookie" style="width: 48px; height: 48px; flex: none; background: linear-gradient(160deg,#9fd0ff,#415f91);"></span><span class="txt"><span class="t1"><mark>Kite</mark>surf FM</span><span class="t2">Bali · Chill · AAC 96 kbps</span></span></a>
+      </div>
+    </div>
+  </div>
+
+  <div style="position: absolute; left: 0; right: 0; bottom: 0; height: 190px;">
+    <dc-import name="Dock" theme="{{themeName}}" scheme="{{schemeName}}" tab="None" hint-size="390px,190px"></dc-import>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["Dark","Light"],"default":"Dark"},"scheme":{"editor":"enum","options":["Apricot","Blue","Green"],"default":"Apricot"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { q: 'kite', f: 'All' }; }
+  renderVals() {
+    const lt = this.props.theme === 'Light';
+    const sc = this.props.scheme || 'Apricot';
+    const names = ['All', 'Songs', 'Albums', 'Artists', 'Lyrics', 'Radio'];
+    return {
+      tc: (lt ? 'light ' : 'dark ') + sc.toLowerCase(),
+      L: lt ? 'Light' : '', themeName: lt ? 'Light' : 'Dark', schemeName: sc,
+      q: this.state.q,
+      type: (e) => this.setState({ q: e.target.value }),
+      clear: () => this.setState({ q: '' }),
+      filters: names.map((n) => ({ label: n, on: this.state.f === n, cls: this.state.f === n ? 'on' : '', pick: () => this.setState({ f: n }) }))
+    };
+  }
+}
+</script>
+</body>
+</html>

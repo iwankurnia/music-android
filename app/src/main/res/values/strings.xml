@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">Music</string>
+    <string name="widget_now_playing">Now playing</string>
+    <string name="widget_description">Song, artwork and controls</string>
+</resources>

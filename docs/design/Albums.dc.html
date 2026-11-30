@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Albums</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,100..1000&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}a:hover{color:inherit}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}
+.dark{--bg:#101314;--card:#1a1d1f;--chip:#24282b;--tx:#eef0f1;--mu:#a9b0b5;--ui:#c9cfd3;--ol:#8a9297;--ac:#ffb68a;--on:#3a1d0b;--co:#5a3420;--onco:#ffdcc6;--sheet:#1d2022;--sh:0 8px 24px rgba(0,0,0,.45)}
+.light{--bg:#FBF8F6;--card:#F3EEEB;--chip:#ECE6E2;--tx:#1C1B1C;--mu:#5F5A5C;--ui:#4D484A;--ol:#7A7375;--ac:#9A4F24;--on:#FFFFFF;--co:#FFDBC9;--onco:#331200;--sheet:#FFFFFF;--sh:0 8px 24px rgba(60,40,30,.18)}
+.dark.blue{--bg:#111318;--card:#1D2024;--chip:#282A2F;--ac:#A8C7FA;--on:#062E6F;--co:#284777;--onco:#D6E3FF;--sheet:#1f2227}
+.light.blue{--bg:#F9F9FF;--card:#F0F0F7;--chip:#E8E8F0;--ac:#415F91;--on:#FFFFFF;--co:#D6E3FF;--onco:#001B3E}
+.dark.green{--bg:#10140F;--card:#1C201B;--chip:#262B25;--ac:#A5D395;--on:#11380D;--co:#275021;--onco:#C1F0AF;--sheet:#1e221d}
+.light.green{--bg:#F7FBF1;--card:#EFF3E9;--chip:#E8ECE3;--ac:#3B6939;--on:#FFFFFF;--co:#BCF0B4;--onco:#002204}
+.app{width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--tx);font-family:'Roboto Flex',Roboto,system-ui,sans-serif}
+.scroll{position:absolute;inset:0;overflow-y:auto;scrollbar-width:none}
+.col{padding:0 12px 210px;box-sizing:border-box;display:flex;flex-direction:column;gap:22px}
+.head{height:263px;margin-bottom:10px;padding:56px 8px 0;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;will-change:transform,opacity}
+.toprow{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 -8px}
+.h1{margin:0;font-size:52px;line-height:56px;font-weight:800;letter-spacing:-1px}
+.sub{margin:8px 0 0;font-size:16px;line-height:22px;color:var(--mu);font-variant-numeric:tabular-nums}
+.circ{width:44px;height:44px;border-radius:22px;background:var(--chip);display:flex;align-items:center;justify-content:center;flex:none}
+.chip{height:40px;padding:0 14px;border-radius:20px;background:var(--chip);font-size:13px;font-weight:600;color:var(--ui);white-space:nowrap;flex:none;display:inline-flex;align-items:center;gap:6px}
+.chip.on{background:var(--co);color:var(--onco)}
+.alb{display:flex;flex-direction:column;gap:6px;min-width:0}
+.alb .art{width:100%;aspect-ratio:1;border-radius:24px}
+.alb b{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 4px}
+.alb small{font-size:13px;color:var(--mu);padding:0 4px;margin-top:-3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.menu{position:absolute;right:12px;top:108px;width:236px;padding:8px;border-radius:28px;background:var(--sheet);box-shadow:var(--sh);display:flex;flex-direction:column;gap:2px;z-index:2}
+.mi{height:48px;padding:0 14px;border-radius:24px;display:flex;align-items:center;gap:12px;font-size:15px;font-weight:550}
+.mi.on{background:var(--co);color:var(--onco)}
+.a1{background:linear-gradient(160deg,#f7c58a 0%,#ee8a5f 45%,#7a3b5c 100%)}
+.a2{background:linear-gradient(200deg,#9ad7f2 0%,#3f7fb0 55%,#1d2f52 100%)}
+.a3{background:radial-gradient(circle at 30% 30%,#c8ec9a 0%,#5fa548 50%,#24502a 100%)}
+.a4{background:radial-gradient(circle at 70% 75%,#ff8a5c 0%,#6b3b5a 45%,#2a2240 100%)}
+.a5{background:radial-gradient(circle at 70% 20%,#ffe0ec 0%,#ffb3cf 35%,#a2456e 100%)}
+.a6{background:linear-gradient(135deg,#f1ddb0 0%,#d9a85f 50%,#8a5a2b 100%)}
+.a7{background:linear-gradient(135deg,#d0d6da 0%,#7d878d 55%,#3b4246 100%)}
+.a8{background:conic-gradient(from 200deg at 60% 60%,#d6c2ff,#7c5cc4,#3a2d52,#d6c2ff)}
+</style>
+</helmet>
+<div class="app {{tc}}">
+  <div class="scroll" onScroll="{{onScroll}}">
+    <div class="col">
+      <header class="head" style="transform: translateY({{shift}}px); opacity: {{alpha}};">
+        <div class="toprow">
+          <a href="{{L}}Main.dc.html" aria-label="Back to Library" class="circ"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></a>
+          <button aria-label="Sort albums" aria-expanded="{{menu}}" onClick="{{flipMenu}}" class="circ" style="background: var(--co); color: var(--onco);"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M3.5 16.5L7 20l3.5-3.5M13 6h8M13 11h6M13 16h4"></path></svg></button>
+        </div>
+        <div>
+          <h1 class="h1">Albums</h1>
+          <p class="sub">84 albums · sorted by {{sortName}}</p>
+        </div>
+      </header>
+
+      <div role="group" aria-label="Show" style="display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin-top: -10px;">
+        <sc-for list="{{shows}}" as="c" hint-placeholder-count="4">
+          <button class="chip {{c.cls}}" aria-pressed="{{c.on}}" onClick="{{c.pick}}">{{c.label}}</button>
+        </sc-for>
+      </div>
+
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 12px;">
+        <a href="{{L}}Album.dc.html" class="alb"><span class="art a6"></span><b>Dune Letters</b><small>Harbour Lights · 2020</small></a>
+        <a href="{{L}}Album.dc.html" class="alb"><span class="art a1"></span><b>Golden Hour Tapes</b><small>The Ferrymen · 2022</small></a>
+        <a href="{{L}}Album.dc.html" class="alb"><span class="art a7"></span><b>Grey Matinee</b><small>Oskar Vale · 2019</small></a>
+        <a href="{{L}}Album.dc.html" class="alb"><span class="art a8"></span><b>Lilac Engine</b><small>Neon Becak · 2024</small></a>
+        <a href="{{L}}Album.dc.html" class="alb"><span class="art a4"></span><b>Monsoon Static</b><small>Kite Radio · 2024</small></a>
+        <a href="{{L}}Album.dc.html" class="alb"><span class="art a5"></span><b>Rose Static</b><small>Mira and the Moths · 2021</small></a>
+        <a href="{{L}}Album.dc.html" class="alb"><span class="art a2"></span><b>Salt and Neon</b><small>Laut Biru · 2023</small></a>
+        <a href="{{L}}Album.dc.html" class="alb"><span class="art a3"></span><b>Slow Fern</b><small>Sari Wening · 2025</small></a>
+      </div>
+    </div>
+  </div>
+
+  <sc-if value="{{menu}}" hint-placeholder-val="{{ false }}">
+    <div class="menu" role="menu" aria-label="Sort by">
+      <sc-for list="{{sorts}}" as="s" hint-placeholder-count="5">
+        <button class="mi {{s.cls}}" role="menuitemradio" aria-checked="{{s.on}}" onClick="{{s.pick}}">{{s.label}}</button>
+      </sc-for>
+      <div aria-hidden="true" style="height: 1px; margin: 4px 14px; background: var(--chip);"></div>
+      <button class="mi" role="menuitem" onClick="{{flipDir}}">{{dirLabel}}</button>
+    </div>
+  </sc-if>
+
+  <div style="position: absolute; left: 0; right: 0; bottom: 0; height: 190px;">
+    <dc-import name="Dock" theme="{{themeName}}" scheme="{{schemeName}}" tab="Library" hint-size="390px,190px"></dc-import>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["Dark","Light"],"default":"Dark"},"scheme":{"editor":"enum","options":["Apricot","Blue","Green"],"default":"Apricot"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { y: 0, menu: false, sort: 'Title', asc: true, show: 'All' }; }
+  renderVals() {
+    const lt = this.props.theme === 'Light';
+    const sc = this.props.scheme || 'Apricot';
+    const s = this.state;
+    const y = Math.max(0, s.y);
+    const names = ['Title', 'Artist', 'Year', 'Date added', 'Most played'];
+    return {
+      tc: (lt ? 'light ' : 'dark ') + sc.toLowerCase(),
+      L: lt ? 'Light' : '', themeName: lt ? 'Light' : 'Dark', schemeName: sc,
+      onScroll: (e) => this.setState({ y: e.currentTarget.scrollTop }),
+      shift: (y * 0.3).toFixed(1),
+      alpha: Math.max(0, Math.min(1, 1 - y / (263 * 0.6))).toFixed(3),
+      menu: s.menu, flipMenu: () => this.setState({ menu: !s.menu }),
+      shows: ['All', 'On this phone', 'Home NAS', 'Downloaded'].map((n) => ({ label: n, on: s.show === n, cls: s.show === n ? 'on' : '', pick: () => this.setState({ show: n }) })),
+      sortName: s.sort.toLowerCase() + (s.asc ? '' : ', reversed'),
+      sorts: names.map((n) => ({ label: n, on: s.sort === n, cls: s.sort === n ? 'on' : '', pick: () => this.setState({ sort: n, menu: false }) })),
+      dirLabel: s.asc ? 'Reverse order' : 'Usual order',
+      flipDir: () => this.setState({ asc: !s.asc, menu: false })
+    };
+  }
+}
+</script>
+</body>
+</html>

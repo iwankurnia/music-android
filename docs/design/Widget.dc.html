@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Music widgets on the home screen</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,100..1000&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+.dark{--wall:radial-gradient(ellipse 80% 60% at 80% 10%,#6b3b5a 0%,transparent 70%),linear-gradient(180deg,#2a2240 0%,#141826 100%);--w:rgba(36,40,43,.7);--tx:#eef0f1;--mu:#c9cfd3;--ac:#ffb68a;--on:#3a1d0b;--co:#5a3420;--onco:#ffdcc6;--track:rgba(255,255,255,.16)}
+.light{--wall:radial-gradient(ellipse 80% 60% at 80% 10%,#ffd2bd 0%,transparent 70%),linear-gradient(180deg,#f3e3f0 0%,#e4f3ff 100%);--w:rgba(251,248,246,.7);--tx:#1C1B1C;--mu:#4D484A;--ac:#9A4F24;--on:#FFFFFF;--co:#FFDBC9;--onco:#331200;--track:rgba(0,0,0,.12)}
+.dark.blue{--ac:#A8C7FA;--on:#062E6F;--co:#284777;--onco:#D6E3FF}
+.light.blue{--ac:#415F91;--on:#FFFFFF;--co:#D6E3FF;--onco:#001B3E}
+.dark.green{--ac:#A5D395;--on:#11380D;--co:#275021;--onco:#C1F0AF}
+.light.green{--ac:#3B6939;--on:#FFFFFF;--co:#BCF0B4;--onco:#002204}
+.home{width:390px;height:844px;position:relative;overflow:hidden;background:var(--wall);color:var(--tx);font-family:'Roboto Flex',Roboto,system-ui,sans-serif}
+.wg{position:absolute;left:16px;right:16px;border-radius:30px;background:var(--w);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-sizing:border-box}
+.b{width:48px;height:48px;border-radius:24px;display:flex;align-items:center;justify-content:center;flex:none}
+.app{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.5)}
+.app span{width:58px;height:58px;border-radius:29px;box-shadow:0 6px 16px rgba(0,0,0,.25)}
+.a4{background:radial-gradient(circle at 70% 75%,#ff8a5c 0%,#6b3b5a 45%,#2a2240 100%)}
+</style>
+</helmet>
+<div class="home {{tc}}">
+  <div style="position: absolute; left: 24px; top: 60px; display: flex; flex-direction: column; gap: 2px;">
+    <span style="font-size: 64px; line-height: 1; font-weight: 300; font-variant-numeric: tabular-nums;">21:47</span>
+    <span style="font-size: 15px; color: var(--mu);">Sunday 30 November · 27°</span>
+  </div>
+
+  <section class="wg" aria-label="Music widget, 4 by 2" style="top: 200px; height: 196px; padding: 14px; display: flex; gap: 14px;">
+    <span class="a4" style="width: 168px; height: 168px; border-radius: 22px; flex: none;" role="img" aria-label="Album art: Monsoon Static"></span>
+    <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: space-between;">
+      <a href="{{L}}NowPlaying.dc.html" aria-label="Open Now Playing" style="display: flex; flex-direction: column; gap: 2px; padding-top: 4px; color: inherit; text-decoration: none;">
+        <span style="font-size: 17px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Low Tide FM</span>
+        <span style="font-size: 14px; color: var(--mu); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Kite Radio</span>
+      </a>
+      <span aria-hidden="true" style="height: 4px; border-radius: 2px; background: var(--track);"><span style="display: block; width: 37%; height: 100%; border-radius: 2px; background: var(--ac);"></span></span>
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <button class="b" aria-label="Previous song"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.5 6.6v10.8a1 1 0 01-1.6.8l-7.4-5.4a1 1 0 010-1.6l7.4-5.4a1 1 0 011.6.8z"></path><rect x="5.4" y="5.5" width="2.6" height="13" rx="1.3"></rect></svg></button>
+        <button class="b" aria-label="{{playLabel}}" onClick="{{flip}}" style="width: 60px; height: 60px; border-radius: 22px; background: var(--ac); color: var(--on);">
+          <sc-if value="{{playing}}" hint-placeholder-val="{{ true }}"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.5"></rect><rect x="14" y="5" width="4" height="14" rx="1.5"></rect></svg></sc-if>
+          <sc-if value="{{paused}}" hint-placeholder-val="{{ false }}"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 001.5.9l10-6.5a1 1 0 000-1.7l-10-6.5A1 1 0 008 5.5z"></path></svg></sc-if>
+        </button>
+        <button class="b" aria-label="Next song"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5.5 6.6v10.8a1 1 0 001.6.8l7.4-5.4a1 1 0 000-1.6L7.1 5.8a1 1 0 00-1.6.8z"></path><rect x="16" y="5.5" width="2.6" height="13" rx="1.3"></rect></svg></button>
+      </div>
+    </div>
+  </section>
+
+  <section class="wg" aria-label="Music widget, 4 by 1" style="top: 416px; height: 84px; padding: 0 10px 0 10px; display: flex; align-items: center; gap: 12px; border-radius: 42px;">
+    <span class="a4" style="width: 64px; height: 64px; border-radius: 32px; flex: none;"></span>
+    <span style="flex: 1; min-width: 0; display: flex; flex-direction: column;">
+      <span style="font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Low Tide FM</span>
+      <span style="font-size: 13px; color: var(--mu);">Kite Radio · 1:55</span>
+    </span>
+    <button class="b" aria-label="{{playLabel}}" onClick="{{flip}}" style="width: 56px; height: 56px; border-radius: 28px; background: var(--ac); color: var(--on);">
+      <sc-if value="{{playing}}" hint-placeholder-val="{{ true }}"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.5"></rect><rect x="14" y="5" width="4" height="14" rx="1.5"></rect></svg></sc-if>
+      <sc-if value="{{paused}}" hint-placeholder-val="{{ false }}"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 001.5.9l10-6.5a1 1 0 000-1.7l-10-6.5A1 1 0 008 5.5z"></path></svg></sc-if>
+    </button>
+  </section>
+
+  <section class="wg" aria-label="Radio favourites widget, 4 by 1" style="top: 520px; height: 84px; padding: 0 14px; display: flex; align-items: center; justify-content: space-between; border-radius: 42px;">
+    <span style="font-size: 13px; font-weight: 650; color: var(--mu); width: 52px;">Radio</span>
+    <button aria-label="Kopi Jazz Radio" style="width: 56px; height: 56px; border-radius: 28px; background: linear-gradient(160deg,#ffd46b,#ff8a5c 55%,#a2456e);"></button>
+    <button aria-label="Ombak FM" style="width: 56px; height: 56px; border-radius: 28px; background: linear-gradient(160deg,#9fd0ff,#415f91);"></button>
+    <button aria-label="Gamelan Live" style="width: 56px; height: 56px; border-radius: 28px; background: linear-gradient(160deg,#c8ec9a,#46a85e);"></button>
+    <button aria-label="Night Train Lo-fi" style="width: 56px; height: 56px; border-radius: 28px; background: linear-gradient(160deg,#ffe0ec,#ffb3cf 50%,#7c5cc4);"></button>
+  </section>
+
+  <div style="position: absolute; left: 24px; right: 24px; bottom: 44px; display: flex; justify-content: space-between;">
+    <div class="app"><span style="background: #E4F3FF;"></span>Weather 2</div>
+    <div class="app"><span style="background: #FFF6EE;"></span>Gallery</div>
+    <div class="app"><span style="background: #E8F5E1;"></span>Files</div>
+    <a href="{{L}}Main.dc.html" class="app" style="text-decoration: none;"><span style="background: #F1EBFF;"></span>Music</a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["Dark","Light"],"default":"Dark"},"scheme":{"editor":"enum","options":["Apricot","Blue","Green"],"default":"Apricot"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { playing: true }; }
+  renderVals() {
+    const lt = this.props.theme === 'Light';
+    const p = this.state.playing;
+    return {
+      tc: (lt ? 'light ' : 'dark ') + String(this.props.scheme || 'Apricot').toLowerCase(),
+      L: lt ? 'Light' : '',
+      playing: p, paused: !p, playLabel: p ? 'Pause' : 'Play',
+      flip: () => this.setState({ playing: !p })
+    };
+  }
+}
+</script>
+</body>
+</html>

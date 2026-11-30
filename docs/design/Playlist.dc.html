@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Playlist</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,100..1000&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}a:hover{color:inherit}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}
+.dark{--bg:#101314;--card:#1a1d1f;--chip:#24282b;--tx:#eef0f1;--mu:#a9b0b5;--ac:#ffb68a;--on:#3a1d0b;--co:#5a3420;--onco:#ffdcc6;--sh:0 20px 50px rgba(0,0,0,.5)}
+.light{--bg:#FBF8F6;--card:#F3EEEB;--chip:#ECE6E2;--tx:#1C1B1C;--mu:#5F5A5C;--ac:#9A4F24;--on:#FFFFFF;--co:#FFDBC9;--onco:#331200;--sh:0 20px 50px rgba(90,40,60,.22)}
+.dark.blue{--bg:#111318;--card:#1D2024;--chip:#282A2F;--ac:#A8C7FA;--on:#062E6F;--co:#284777;--onco:#D6E3FF}
+.light.blue{--bg:#F9F9FF;--card:#F0F0F7;--chip:#E8E8F0;--ac:#415F91;--on:#FFFFFF;--co:#D6E3FF;--onco:#001B3E}
+.dark.green{--bg:#10140F;--card:#1C201B;--chip:#262B25;--ac:#A5D395;--on:#11380D;--co:#275021;--onco:#C1F0AF}
+.light.green{--bg:#F7FBF1;--card:#EFF3E9;--chip:#E8ECE3;--ac:#3B6939;--on:#FFFFFF;--co:#BCF0B4;--onco:#002204}
+.app{width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--tx);font-family:'Roboto Flex',Roboto,system-ui,sans-serif}
+.scroll{position:absolute;inset:0;overflow-y:auto;scrollbar-width:none}
+.col{padding:0 12px 210px;box-sizing:border-box;display:flex;flex-direction:column;gap:18px}
+.circ{width:44px;height:44px;border-radius:22px;background:var(--chip);display:flex;align-items:center;justify-content:center;flex:none}
+.circ.on{background:var(--co);color:var(--onco)}
+.pill{height:52px;padding:0 24px;border-radius:26px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:15px;font-weight:650;white-space:nowrap}
+.tpill{height:44px;padding:0 18px;border-radius:22px;background:var(--chip);display:inline-flex;align-items:center;font-size:14px;font-weight:650}
+.tpill.on{background:var(--ac);color:var(--on)}
+.grp{display:flex;flex-direction:column;gap:2px;list-style:none;margin:0;padding:0}
+.row{min-height:62px;padding:7px 6px 7px 8px;box-sizing:border-box;background:var(--card);border-radius:6px;display:flex;align-items:center;gap:12px}
+.grp > :first-child{border-radius:22px 22px 6px 6px}
+.grp > :last-child{border-radius:6px 6px 22px 22px}
+.th{width:46px;height:46px;border-radius:13px;flex:none}
+.txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.t1{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t2{font-size:13px;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.ib{width:40px;height:40px;border-radius:20px;display:flex;align-items:center;justify-content:center;color:var(--mu);flex:none}
+.mosaic{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;overflow:hidden}
+.mosaic span{display:block}
+.cookie{clip-path:polygon(100.0% 50.0%,98.7% 54.3%,95.6% 58.0%,92.2% 61.3%,90.0% 64.6%,89.6% 68.5%,90.1% 73.1%,90.1% 78.1%,88.3% 82.1%,84.6% 84.6%,79.8% 85.5%,75.1% 85.8%,71.3% 86.9%,68.5% 89.6%,65.8% 93.5%,62.7% 97.2%,58.7% 99.2%,54.3% 98.7%,50.0% 96.3%,46.2% 93.5%,42.6% 91.9%,38.7% 92.2%,34.2% 93.5%,29.3% 94.3%,25.0% 93.3%,21.9% 90.1%,20.2% 85.5%,19.1% 80.9%,17.4% 77.4%,14.2% 75.1%,9.9% 73.1%,5.7% 70.7%,3.0% 67.1%,2.8% 62.7%,4.4% 58.0%,6.5% 53.8%,7.4% 50.0%,6.5% 46.2%,4.4% 42.0%,2.8% 37.3%,3.0% 32.9%,5.7% 29.3%,9.9% 26.9%,14.2% 24.9%,17.4% 22.6%,19.1% 19.1%,20.2% 14.5%,21.9% 9.9%,25.0% 6.7%,29.3% 5.7%,34.2% 6.5%,38.7% 7.8%,42.6% 8.1%,46.2% 6.5%,50.0% 3.7%,54.3% 1.3%,58.7% 0.8%,62.7% 2.8%,65.8% 6.5%,68.5% 10.4%,71.3% 13.1%,75.1% 14.2%,79.8% 14.5%,84.6% 15.4%,88.3% 17.9%,90.1% 21.9%,90.1% 26.9%,89.6% 31.5%,90.0% 35.4%,92.2% 38.7%,95.6% 42.0%,98.7% 45.7%)}
+.a1{background:linear-gradient(160deg,#f7c58a 0%,#ee8a5f 45%,#7a3b5c 100%)}
+.a2{background:linear-gradient(200deg,#9ad7f2 0%,#3f7fb0 55%,#1d2f52 100%)}
+.a3{background:radial-gradient(circle at 30% 30%,#c8ec9a 0%,#5fa548 50%,#24502a 100%)}
+.a4{background:radial-gradient(circle at 70% 75%,#ff8a5c 0%,#6b3b5a 45%,#2a2240 100%)}
+.a5{background:radial-gradient(circle at 70% 20%,#ffe0ec 0%,#ffb3cf 35%,#a2456e 100%)}
+.a8{background:conic-gradient(from 200deg at 60% 60%,#d6c2ff,#7c5cc4,#3a2d52,#d6c2ff)}
+</style>
+</helmet>
+<div class="app {{tc}}">
+  <div class="scroll" onScroll="{{onScroll}}">
+    <div class="col">
+      <header style="padding-top: 56px; display: flex; flex-direction: column; gap: 18px; transform: translateY({{shift}}px); opacity: {{alpha}}; will-change: transform, opacity;">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+          <a href="{{L}}Playlists.dc.html" aria-label="Back to Playlists" class="circ"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></a>
+          <sc-if value="{{own}}" hint-placeholder-val="{{ true }}">
+            <span style="display: flex; gap: 8px;">
+              <button class="circ {{dlCls}}" role="switch" aria-checked="{{dl}}" aria-label="Keep downloaded" onClick="{{flipDl}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"></path></svg></button>
+              <button class="tpill {{editCls}}" onClick="{{flipEdit}}">{{editLabel}}</button>
+            </span>
+          </sc-if>
+          <sc-if value="{{smart}}" hint-placeholder-val="{{ false }}">
+            <a href="{{L}}SmartPlaylist.dc.html" class="tpill">Edit rules</a>
+          </sc-if>
+        </div>
+        <sc-if value="{{own}}" hint-placeholder-val="{{ true }}">
+          <div class="mosaic" role="img" aria-label="Playlist cover made from four albums" style="width: 230px; height: 230px; border-radius: 30px; align-self: center; box-shadow: var(--sh);"><span class="a4"></span><span class="a2"></span><span class="a1"></span><span class="a8"></span></div>
+        </sc-if>
+        <sc-if value="{{smart}}" hint-placeholder-val="{{ false }}">
+          <div class="cookie" role="img" aria-label="Smart playlist" style="width: 210px; height: 210px; align-self: center; background: var(--co); color: var(--onco); display: flex; align-items: center; justify-content: center;"><svg width="84" height="84" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"></path></svg></div>
+        </sc-if>
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; padding: 0 8px;">
+          <h1 style="margin: 0; font-size: 30px; line-height: 34px; font-weight: 800; letter-spacing: -.5px;">{{name}}</h1>
+          <span style="font-size: 14px; color: var(--mu);">{{info}}</span>
+        </div>
+      </header>
+
+      <div style="display: flex; justify-content: center; gap: 10px;">
+        <a href="{{L}}NowPlaying.dc.html" class="pill" style="background: var(--ac); color: var(--on);"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 001.5.9l10-6.5a1 1 0 000-1.7l-10-6.5A1 1 0 008 5.5z"></path></svg>Play</a>
+        <a href="{{L}}NowPlaying.dc.html" class="pill" style="background: var(--co); color: var(--onco);"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h3c4.5 0 5.5 10 10 10h3M17.5 14l2.5 3-2.5 3M4 17h3c1.5 0 2.5-1 3.3-2.6M13.7 9.6C14.5 8 15.5 7 17 7h3M17.5 4l2.5 3-2.5 3"></path></svg>Shuffle</a>
+      </div>
+
+      <ol class="grp" aria-label="Songs">
+        <sc-for list="{{songs}}" as="t" hint-placeholder-count="6">
+          <li class="row">
+            <sc-if value="{{t.editing}}" hint-placeholder-val="{{ false }}"><button class="ib" aria-label="Remove {{t.title}}" onClick="{{t.remove}}" style="color: var(--ac);"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M8 12h8"></path></svg></button></sc-if>
+            <span class="th {{t.art}}"></span>
+            <a href="{{L}}NowPlaying.dc.html" class="txt"><span class="t1">{{t.title}}</span><span class="t2">{{t.sub}}</span></a>
+            <sc-if value="{{t.editing}}" hint-placeholder-val="{{ false }}"><span class="ib" aria-hidden="true" style="cursor: grab;"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="7" r="1.6"></circle><circle cx="15" cy="7" r="1.6"></circle><circle cx="9" cy="12" r="1.6"></circle><circle cx="15" cy="12" r="1.6"></circle><circle cx="9" cy="17" r="1.6"></circle><circle cx="15" cy="17" r="1.6"></circle></svg></span></sc-if>
+            <sc-if value="{{t.browsing}}" hint-placeholder-val="{{ true }}"><a href="{{L}}SongMenu.dc.html" class="ib" aria-label="More for {{t.title}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5.5" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle cx="12" cy="18.5" r="1.8"></circle></svg></a></sc-if>
+          </li>
+        </sc-for>
+      </ol>
+      <p style="margin: 0; padding: 0 8px; font-size: 13px; line-height: 1.5; color: var(--mu);">{{foot}}</p>
+    </div>
+  </div>
+
+  <div style="position: absolute; left: 0; right: 0; bottom: 0; height: 190px;">
+    <dc-import name="Dock" theme="{{themeName}}" scheme="{{schemeName}}" tab="Playlists" hint-size="390px,190px"></dc-import>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["Dark","Light"],"default":"Dark"},"scheme":{"editor":"enum","options":["Apricot","Blue","Green"],"default":"Apricot"},"kind":{"editor":"enum","options":["Own","Smart"],"default":"Own"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { y: 0, dl: true, edit: false, gone: [] }; }
+  renderVals() {
+    const lt = this.props.theme === 'Light';
+    const sc = this.props.scheme || 'Apricot';
+    const s = this.state;
+    const y = Math.max(0, s.y);
+    const smart = this.props.kind === 'Smart';
+    const own = [
+      ['Low Tide FM', 'Kite Radio · 5:10', 'a4'], ['Blue Hour Ferry', 'Laut Biru · 4:21', 'a2'], ['Coastline Cassette', 'The Ferrymen · 3:58', 'a1'],
+      ['Lilac Engine', 'Neon Becak · 3:33', 'a8'], ['Bracken', 'Sari Wening · 4:05', 'a3'], ['Burnt Sugar Waltz', 'Mira and the Moths · 3:12', 'a5']
+    ];
+    const top = [
+      ['Low Tide FM', 'Kite Radio · 48 plays', 'a4'], ['Coastline Cassette', 'The Ferrymen · 36 plays', 'a1'], ['Blue Hour Ferry', 'Laut Biru · 29 plays', 'a2'],
+      ['Last Train to Bogor', 'Kite Radio · 31 plays', 'a4'], ['Harbour Static', 'Kite Radio · 22 plays', 'a2'], ['Bracken', 'Sari Wening · 18 plays', 'a3']
+    ];
+    const list = (smart ? top : own).filter((t) => s.gone.indexOf(t[0]) < 0);
+    const editing = !smart && s.edit;
+    return {
+      tc: (lt ? 'light ' : 'dark ') + sc.toLowerCase(),
+      L: lt ? 'Light' : '', themeName: lt ? 'Light' : 'Dark', schemeName: sc,
+      onScroll: (e) => this.setState({ y: e.currentTarget.scrollTop }),
+      shift: (y * 0.3).toFixed(1),
+      alpha: Math.max(0, Math.min(1, 1 - y / (470 * 0.6))).toFixed(3),
+      own: !smart, smart: smart,
+      name: smart ? 'Most played' : 'Commute',
+      info: smart ? 'Updates itself · played 10 times or more · 50 songs' : (40 - s.gone.length) + ' songs · 2 h 41 min' + (s.dl ? ' · downloaded' : ''),
+      dl: s.dl, dlCls: s.dl ? 'on' : '', flipDl: () => this.setState({ dl: !s.dl }),
+      editCls: s.edit ? 'on' : '', editLabel: s.edit ? 'Done' : 'Edit', flipEdit: () => this.setState({ edit: !s.edit }),
+      songs: list.map((t) => ({ title: t[0], sub: t[1], art: t[2], editing: editing, browsing: !editing, remove: () => this.setState({ gone: s.gone.concat([t[0]]) }) })),
+      foot: smart ? 'Rules: play count at least 10 · sorted by most played · up to 50 songs. It changes as you listen.' : 'Kept on this phone and in sync: songs you add to Commute download on Wi-Fi.'
+    };
+  }
+}
+</script>
+</body>
+</html>

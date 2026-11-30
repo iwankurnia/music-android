@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Music folders</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,100..1000&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}a:hover{color:inherit}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}
+.dark{--bg:#101314;--card:#1a1d1f;--chip:#24282b;--tx:#eef0f1;--mu:#a9b0b5;--ui:#c9cfd3;--ac:#ffb68a;--on:#3a1d0b;--co:#5a3420;--onco:#ffdcc6}
+.light{--bg:#FBF8F6;--card:#F3EEEB;--chip:#ECE6E2;--tx:#1C1B1C;--mu:#5F5A5C;--ui:#4D484A;--ac:#9A4F24;--on:#FFFFFF;--co:#FFDBC9;--onco:#331200}
+.dark.blue{--bg:#111318;--card:#1D2024;--chip:#282A2F;--ac:#A8C7FA;--on:#062E6F;--co:#284777;--onco:#D6E3FF}
+.light.blue{--bg:#F9F9FF;--card:#F0F0F7;--chip:#E8E8F0;--ac:#415F91;--on:#FFFFFF;--co:#D6E3FF;--onco:#001B3E}
+.dark.green{--bg:#10140F;--card:#1C201B;--chip:#262B25;--ac:#A5D395;--on:#11380D;--co:#275021;--onco:#C1F0AF}
+.light.green{--bg:#F7FBF1;--card:#EFF3E9;--chip:#E8ECE3;--ac:#3B6939;--on:#FFFFFF;--co:#BCF0B4;--onco:#002204}
+.app{width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--tx);font-family:'Roboto Flex',Roboto,system-ui,sans-serif}
+.scroll{position:absolute;inset:0;overflow-y:auto;scrollbar-width:none}
+.col{padding:0 12px 210px;box-sizing:border-box;display:flex;flex-direction:column;gap:16px}
+.head{height:263px;margin-bottom:16px;padding:56px 8px 0;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;will-change:transform,opacity}
+.h1{margin:0;font-size:52px;line-height:56px;font-weight:800;letter-spacing:-1px}
+.sub{margin:8px 0 0;font-size:16px;line-height:22px;color:var(--mu)}
+.circ{width:44px;height:44px;border-radius:22px;background:var(--chip);display:flex;align-items:center;justify-content:center;flex:none}
+.chip{height:40px;padding:0 14px;border-radius:20px;background:var(--chip);font-size:13px;font-weight:600;color:var(--ui);white-space:nowrap;flex:none;display:inline-flex;align-items:center;gap:6px}
+.chip.on{background:var(--co);color:var(--onco)}
+.grp{display:flex;flex-direction:column;gap:2px}
+.row{min-height:64px;padding:8px 6px 8px 10px;box-sizing:border-box;background:var(--card);border-radius:6px;display:flex;align-items:center;gap:14px;width:100%}
+.grp > :first-child{border-radius:22px 22px 6px 6px}
+.grp > :last-child{border-radius:6px 6px 22px 22px}
+.ic{width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;flex:none}
+.fold{background:var(--co);color:var(--onco)}
+.aud{background:var(--chip);color:var(--ui);font-size:10px;font-weight:800;letter-spacing:.4px}
+.txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.t1{font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t2{font-size:13px;color:var(--mu);font-variant-numeric:tabular-nums}
+.ib{width:44px;height:44px;border-radius:22px;display:flex;align-items:center;justify-content:center;flex:none}
+</style>
+</helmet>
+<div class="app {{tc}}">
+  <div class="scroll" onScroll="{{onScroll}}">
+    <div class="col">
+      <header class="head" style="transform: translateY({{shift}}px); opacity: {{alpha}};">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin: 0 -8px;">
+          <a href="{{L}}Main.dc.html" aria-label="Back to Library" class="circ"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></a>
+          <a href="{{L}}NowPlaying.dc.html" aria-label="Play everything in this folder" class="circ" style="background: var(--ac); color: var(--on);"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 001.5.9l10-6.5a1 1 0 000-1.7l-10-6.5A1 1 0 008 5.5z"></path></svg></a>
+        </div>
+        <div>
+          <h1 class="h1">Folders</h1>
+          <p class="sub">{{place}} › Music</p>
+        </div>
+      </header>
+
+      <div role="radiogroup" aria-label="Storage" style="display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin-top: -16px;">
+        <sc-for list="{{places}}" as="p" hint-placeholder-count="3">
+          <button class="chip {{p.cls}}" role="radio" aria-checked="{{p.on}}" onClick="{{p.pick}}">{{p.label}}</button>
+        </sc-for>
+      </div>
+
+      <div class="grp">
+        <div class="row"><span class="ic fold"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 7a2 2 0 012-2h4l2 2.5h7a2 2 0 012 2V17a2 2 0 01-2 2h-13a2 2 0 01-2-2z"></path></svg></span><a href="{{L}}Artist.dc.html" class="txt"><span class="t1">Harbour Lights</span><span class="t2">2 albums · 21 songs</span></a><a href="{{L}}NowPlaying.dc.html" class="ib" aria-label="Play Harbour Lights"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 001.5.9l10-6.5a1 1 0 000-1.7l-10-6.5A1 1 0 008 5.5z"></path></svg></a></div>
+        <div class="row"><span class="ic fold"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 7a2 2 0 012-2h4l2 2.5h7a2 2 0 012 2V17a2 2 0 01-2 2h-13a2 2 0 01-2-2z"></path></svg></span><a href="{{L}}Album.dc.html" class="txt"><span class="t1">Laut Biru</span><span class="t2">1 album · 11 songs</span></a><a href="{{L}}NowPlaying.dc.html" class="ib" aria-label="Play Laut Biru"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 001.5.9l10-6.5a1 1 0 000-1.7l-10-6.5A1 1 0 008 5.5z"></path></svg></a></div>
+        <div class="row"><span class="ic fold"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 7a2 2 0 012-2h4l2 2.5h7a2 2 0 012 2V17a2 2 0 01-2 2h-13a2 2 0 01-2-2z"></path></svg></span><span class="txt"><span class="t1">Voice notes</span><span class="t2">Left out of the library · 34 files</span></span><a href="{{L}}Settings.dc.html" class="ib" aria-label="Library folders settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18M10.6 5.1A8 8 0 0121 12a8 8 0 01-1.7 2.6M6.2 6.2A8 8 0 003 12c1.6 3.6 5 6 9 6a8 8 0 004.8-1.6"></path></svg></a></div>
+      </div>
+
+      <div class="grp">
+        <a href="{{L}}NowPlaying.dc.html" class="row"><span class="ic aud">FLAC</span><span class="txt"><span class="t1">01 Rain on Tin Roofs.flac</span><span class="t2">3:41 · 38.2 MB</span></span></a>
+        <a href="{{L}}NowPlaying.dc.html" class="row"><span class="ic aud">MP3</span><span class="txt"><span class="t1">Bengawan sketch.mp3</span><span class="t2">2:08 · 4.9 MB</span></span></a>
+        <a href="{{L}}NowPlaying.dc.html" class="row"><span class="ic aud">OPUS</span><span class="txt"><span class="t1">jam-2026-11-12.opus</span><span class="t2">7:30 · 6.1 MB</span></span></a>
+        <a href="{{L}}Lyrics.dc.html" class="row"><span class="ic aud">LRC</span><span class="txt"><span class="t1">01 Rain on Tin Roofs.lrc</span><span class="t2">Synced lyrics for the song above</span></span></a>
+      </div>
+    </div>
+  </div>
+
+  <div style="position: absolute; left: 0; right: 0; bottom: 0; height: 190px;">
+    <dc-import name="Dock" theme="{{themeName}}" scheme="{{schemeName}}" tab="Library" hint-size="390px,190px"></dc-import>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["Dark","Light"],"default":"Dark"},"scheme":{"editor":"enum","options":["Apricot","Blue","Green"],"default":"Apricot"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { y: 0, place: 'Phone' }; }
+  renderVals() {
+    const lt = this.props.theme === 'Light';
+    const sc = this.props.scheme || 'Apricot';
+    const y = Math.max(0, this.state.y);
+    const names = ['Phone', 'SD card', 'USB drive'];
+    return {
+      tc: (lt ? 'light ' : 'dark ') + sc.toLowerCase(),
+      L: lt ? 'Light' : '', themeName: lt ? 'Light' : 'Dark', schemeName: sc,
+      onScroll: (e) => this.setState({ y: e.currentTarget.scrollTop }),
+      shift: (y * 0.3).toFixed(1),
+      alpha: Math.max(0, Math.min(1, 1 - y / (263 * 0.6))).toFixed(3),
+      place: this.state.place,
+      places: names.map((n) => ({ label: n, on: this.state.place === n, cls: this.state.place === n ? 'on' : '', pick: () => this.setState({ place: n }) }))
+    };
+  }
+}
+</script>
+</body>
+</html>

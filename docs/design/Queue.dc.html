@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Up next</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,100..1000&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}a:hover{color:inherit}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}
+.dark{--tx:#eef0f1;--mu:#c3c0c8;--ac:#ffb68a;--on:#3a1d0b;--co:#5a3420;--onco:#ffdcc6;--glass:rgba(255,255,255,.1);--card:rgba(255,255,255,.07);--np:radial-gradient(120% 70% at 50% 0%,#7a3f5e 0%,#3a2748 45%,#141318 100%)}
+.light{--tx:#1C1B1C;--mu:#57505a;--ac:#9A4F24;--on:#FFFFFF;--co:#FFDBC9;--onco:#331200;--glass:rgba(255,255,255,.55);--card:rgba(255,255,255,.6);--np:radial-gradient(120% 70% at 50% 0%,#ffd2bd 0%,#f1dcec 50%,#fbf8f6 100%)}
+.dark.blue{--ac:#A8C7FA;--on:#062E6F;--co:#284777;--onco:#D6E3FF}
+.light.blue{--ac:#415F91;--on:#FFFFFF;--co:#D6E3FF;--onco:#001B3E}
+.dark.green{--ac:#A5D395;--on:#11380D;--co:#275021;--onco:#C1F0AF}
+.light.green{--ac:#3B6939;--on:#FFFFFF;--co:#BCF0B4;--onco:#002204}
+.app{width:390px;height:844px;position:relative;overflow:hidden;background:var(--np);color:var(--tx);font-family:'Roboto Flex',Roboto,system-ui,sans-serif}
+.circ{width:44px;height:44px;border-radius:22px;background:var(--glass);display:flex;align-items:center;justify-content:center;flex:none}
+.tog{height:40px;padding:0 14px;border-radius:20px;background:var(--glass);display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--mu)}
+.tog.on{background:var(--co);color:var(--onco)}
+.cap{margin:0;padding:0 8px;font-size:13px;font-weight:650;letter-spacing:.6px;text-transform:uppercase;color:var(--ac)}
+.grp{display:flex;flex-direction:column;gap:2px;list-style:none;margin:0;padding:0}
+.row{min-height:62px;padding:7px 6px 7px 8px;box-sizing:border-box;background:var(--card);border-radius:6px;display:flex;align-items:center;gap:12px}
+.grp > :first-child{border-radius:22px 22px 6px 6px}
+.grp > :last-child{border-radius:6px 6px 22px 22px}
+.th{width:46px;height:46px;border-radius:13px;flex:none}
+.txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.t1{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t2{font-size:13px;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib{width:40px;height:40px;border-radius:20px;display:flex;align-items:center;justify-content:center;color:var(--mu);flex:none}
+.a2{background:linear-gradient(200deg,#9ad7f2 0%,#3f7fb0 55%,#1d2f52 100%)}
+.a3{background:radial-gradient(circle at 30% 30%,#c8ec9a 0%,#5fa548 50%,#24502a 100%)}
+.a4{background:radial-gradient(circle at 70% 75%,#ff8a5c 0%,#6b3b5a 45%,#2a2240 100%)}
+.a5{background:radial-gradient(circle at 70% 20%,#ffe0ec 0%,#ffb3cf 35%,#a2456e 100%)}
+</style>
+</helmet>
+<div class="app {{tc}}">
+  <div style="position: absolute; inset: 0; overflow-y: auto; scrollbar-width: none;">
+    <div style="padding: 40px 12px 60px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px;">
+      <div style="display: flex; align-items: center; gap: 12px;">
+        <a href="{{L}}NowPlaying.dc.html" aria-label="Back to Now Playing" class="circ"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9.5l6 6 6-6"></path></svg></a>
+        <span class="a4" style="width: 44px; height: 44px; border-radius: 12px; flex: none;"></span>
+        <span style="flex: 1; min-width: 0; display: flex; flex-direction: column;">
+          <span style="font-size: 15px; font-weight: 650;">Low Tide FM</span>
+          <span style="font-size: 13px; color: var(--mu);">Kite Radio · 1:55 of 5:10</span>
+        </span>
+      </div>
+
+      <div style="display: flex; justify-content: center; gap: 8px;">
+        <button class="tog {{shufCls}}" aria-pressed="{{shuf}}" onClick="{{flipShuf}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h3c4.5 0 5.5 10 10 10h3M17.5 14l2.5 3-2.5 3M4 17h3c1.5 0 2.5-1 3.3-2.6M13.7 9.6C14.5 8 15.5 7 17 7h3M17.5 4l2.5 3-2.5 3"></path></svg>Shuffle</button>
+        <button class="tog on" aria-pressed="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11V9a3 3 0 013-3h11M16 3l3 3-3 3M19 13v2a3 3 0 01-3 3H5M8 21l-3-3 3-3"></path></svg>Repeat</button>
+        <button class="tog {{autoCls}}" aria-pressed="{{auto}}" onClick="{{flipAuto}}">Keep playing</button>
+      </div>
+
+      <div style="display: flex; align-items: center; justify-content: space-between; padding-right: 4px;">
+        <h2 class="cap">Playing next</h2>
+        <button class="tog" style="height: 36px;" onClick="{{clear}}">Clear</button>
+      </div>
+      <ol class="grp" aria-label="Playing next">
+        <sc-for list="{{next}}" as="t" hint-placeholder-count="3">
+          <li class="row">
+            <span class="th {{t.art}}"></span>
+            <span class="txt"><span class="t1">{{t.title}}</span><span class="t2">{{t.sub}}</span></span>
+            <button class="ib" aria-label="Remove {{t.title}}" onClick="{{t.remove}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 12h12"></path></svg></button>
+            <span class="ib" aria-hidden="true" style="cursor: grab;"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="7" r="1.6"></circle><circle cx="15" cy="7" r="1.6"></circle><circle cx="9" cy="12" r="1.6"></circle><circle cx="15" cy="12" r="1.6"></circle><circle cx="9" cy="17" r="1.6"></circle><circle cx="15" cy="17" r="1.6"></circle></svg></span>
+          </li>
+        </sc-for>
+      </ol>
+
+      <h2 class="cap">Then from Monsoon Static</h2>
+      <ol class="grp" aria-label="Then from the album">
+        <li class="row"><span class="th a4"></span><span class="txt"><span class="t1">Paper Lanterns</span><span class="t2">Kite Radio · 3:55</span></span></li>
+        <li class="row"><span class="th a4"></span><span class="txt"><span class="t1">Kemang Lights</span><span class="t2">Kite Radio · 4:27</span></span></li>
+        <li class="row"><span class="th a4"></span><span class="txt"><span class="t1">Last Train to Bogor</span><span class="t2">Kite Radio · 4:48</span></span></li>
+        <li class="row"><span class="th a4"></span><span class="txt"><span class="t1">Afterglow</span><span class="t2">Kite Radio · 6:12</span></span></li>
+      </ol>
+      <p style="margin: 0; padding: 0 8px; font-size: 13px; line-height: 1.45; color: var(--mu);">Keep playing adds songs like these from your own library when the queue runs out. Nothing leaves the phone.</p>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["Dark","Light"],"default":"Dark"},"scheme":{"editor":"enum","options":["Apricot","Blue","Green"],"default":"Apricot"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { shuf: false, auto: true, gone: [] }; }
+  renderVals() {
+    const lt = this.props.theme === 'Light';
+    const s = this.state;
+    const all = [
+      { id: 1, title: 'Bracken', sub: 'Sari Wening · added by you', art: 'a3' },
+      { id: 2, title: 'Blue Hour Ferry', sub: 'Laut Biru · added by you', art: 'a2' },
+      { id: 3, title: 'Burnt Sugar Waltz', sub: 'Mira and the Moths · added by you', art: 'a5' }
+    ];
+    return {
+      tc: (lt ? 'light ' : 'dark ') + String(this.props.scheme || 'Apricot').toLowerCase(),
+      L: lt ? 'Light' : '',
+      clear: () => this.setState({ gone: [1, 2, 3] }),
+      shuf: s.shuf, shufCls: s.shuf ? 'on' : '', flipShuf: () => this.setState({ shuf: !s.shuf }),
+      auto: s.auto, autoCls: s.auto ? 'on' : '', flipAuto: () => this.setState({ auto: !s.auto }),
+      next: all.filter((t) => s.gone.indexOf(t.id) < 0).map((t) => ({ ...t, remove: () => this.setState({ gone: s.gone.concat([t.id]) }) }))
+    };
+  }
+}
+</script>
+</body>
+</html>

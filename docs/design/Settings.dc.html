@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Music settings</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,100..1000&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}a:hover{color:inherit}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}
+.dark{--bg:#101314;--card:#1a1d1f;--chip:#24282b;--tx:#eef0f1;--mu:#a9b0b5;--ol:#8a9297;--ac:#ffb68a;--on:#3a1d0b;--co:#5a3420;--onco:#ffdcc6}
+.light{--bg:#FBF8F6;--card:#F3EEEB;--chip:#ECE6E2;--tx:#1C1B1C;--mu:#5F5A5C;--ol:#7A7375;--ac:#9A4F24;--on:#FFFFFF;--co:#FFDBC9;--onco:#331200}
+.dark.blue{--bg:#111318;--card:#1D2024;--chip:#282A2F;--ac:#A8C7FA;--on:#062E6F;--co:#284777;--onco:#D6E3FF}
+.light.blue{--bg:#F9F9FF;--card:#F0F0F7;--chip:#E8E8F0;--ac:#415F91;--on:#FFFFFF;--co:#D6E3FF;--onco:#001B3E}
+.dark.green{--bg:#10140F;--card:#1C201B;--chip:#262B25;--ac:#A5D395;--on:#11380D;--co:#275021;--onco:#C1F0AF}
+.light.green{--bg:#F7FBF1;--card:#EFF3E9;--chip:#E8ECE3;--ac:#3B6939;--on:#FFFFFF;--co:#BCF0B4;--onco:#002204}
+.app{width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--tx);font-family:'Roboto Flex',Roboto,system-ui,sans-serif}
+.scroll{position:absolute;inset:0;overflow-y:auto;scrollbar-width:none}
+.col{padding:0 12px 60px;box-sizing:border-box;display:flex;flex-direction:column;gap:12px}
+.head{height:263px;margin-bottom:20px;padding:56px 8px 0;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;will-change:transform,opacity}
+.h1{margin:0;font-size:52px;line-height:56px;font-weight:800;letter-spacing:-1px}
+.sub{margin:8px 0 0;font-size:16px;line-height:22px;color:var(--mu)}
+.circ{width:44px;height:44px;border-radius:22px;background:var(--chip);display:flex;align-items:center;justify-content:center;flex:none}
+.cap{margin:8px 0 0;padding:0 8px;font-size:13px;font-weight:650;letter-spacing:.6px;text-transform:uppercase;color:var(--ac)}
+.grp{display:flex;flex-direction:column;gap:2px}
+.row{min-height:66px;padding:10px 14px 10px 18px;box-sizing:border-box;background:var(--card);border-radius:6px;display:flex;align-items:center;gap:14px;width:100%}
+.grp > :first-child{border-radius:22px 22px 6px 6px}
+.grp > :last-child{border-radius:6px 6px 22px 22px}
+.txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.t1{font-size:16px;font-weight:600}
+.t2{font-size:13px;line-height:1.35;color:var(--mu)}
+.sw{width:52px;height:32px;border-radius:16px;background:var(--chip);border:2px solid var(--ol);box-sizing:border-box;position:relative;flex:none}
+.sw::after{content:"";position:absolute;left:4px;top:4px;width:20px;height:20px;border-radius:10px;background:var(--ol)}
+.sw.on{background:var(--ac);border-color:var(--ac)}
+.sw.on::after{left:24px;background:var(--on)}
+.chev{color:var(--mu);flex:none}
+</style>
+</helmet>
+<div class="app {{tc}}">
+  <div class="scroll" onScroll="{{onScroll}}">
+    <div class="col">
+      <header class="head" style="transform: translateY({{shift}}px); opacity: {{alpha}};">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin: 0 -8px;">
+          <a href="{{L}}Main.dc.html" aria-label="Back to Library" class="circ"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></a>
+          <span></span>
+        </div>
+        <div>
+          <h1 class="h1">Settings</h1>
+          <p class="sub">Music 1.0</p>
+        </div>
+      </header>
+
+      <h2 class="cap" style="margin-top: -20px;">Library</h2>
+      <div class="grp">
+        <a href="{{L}}Folders.dc.html" class="row"><span class="txt"><span class="t1">Folders in the library</span><span class="t2">Music on the phone, SD card and USB · Voice notes left out</span></span><svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></a>
+        <a href="{{L}}Nas.dc.html" class="row"><span class="txt"><span class="t1">Network shares</span><span class="t2">From Files · Home NAS in the library</span></span><svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></a>
+        <button class="row" role="switch" aria-checked="{{shortOn}}" onClick="{{flipShort}}"><span class="txt"><span class="t1">Skip short files</span><span class="t2">Leave out anything under 30 seconds</span></span><span class="sw {{shortCls}}" aria-hidden="true"></span></button>
+        <a href="{{L}}Welcome.dc.html" class="row"><span class="txt"><span class="t1">Scan again</span><span class="t2">Look for new songs on the phone and your shares · last scan 10 min ago</span></span><svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></a>
+      </div>
+
+      <h2 class="cap">Playback</h2>
+      <div class="grp">
+        <a href="{{L}}Equaliser.dc.html" class="row"><span class="txt"><span class="t1">Sound</span><span class="t2">Equaliser, crossfade, gapless, ReplayGain</span></span><svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></a>
+        <button class="row" role="switch" aria-checked="{{resumeOn}}" onClick="{{flipResume}}"><span class="txt"><span class="t1">Resume on headphones</span><span class="t2">Carry on when Bluetooth or a cable connects</span></span><span class="sw {{resumeCls}}" aria-hidden="true"></span></button>
+        <button class="row" role="switch" aria-checked="{{autoOn}}" onClick="{{flipAuto}}"><span class="txt"><span class="t1">Android Auto</span><span class="t2">Show the library, playlists and radio in the car</span></span><span class="sw {{autoCls}}" aria-hidden="true"></span></button>
+      </div>
+
+      <h2 class="cap">Online, without an account</h2>
+      <div class="grp">
+        <button class="row" role="switch" aria-checked="{{lrcOn}}" onClick="{{flipLrc}}"><span class="txt"><span class="t1">Look up lyrics</span><span class="t2">From LRCLIB when a song has none · sends title, artist and length</span></span><span class="sw {{lrcCls}}" aria-hidden="true"></span></button>
+        <button class="row" role="switch" aria-checked="{{artOn}}" onClick="{{flipArt}}"><span class="txt"><span class="t1">Find missing album art</span><span class="t2">From MusicBrainz and the Cover Art Archive · sends album and artist</span></span><span class="sw {{artCls}}" aria-hidden="true"></span></button>
+        <div class="row"><span class="txt"><span class="t1">Radio directory</span><span class="t2">radio-browser.info · only your searches are sent</span></span></div>
+      </div>
+
+      <h2 class="cap">Look</h2>
+      <div class="grp">
+        <div class="row"><span class="txt"><span class="t1">Colours</span><span class="t2">Follow the wallpaper and dark mode</span></span></div>
+        <a href="{{L}}Widget.dc.html" class="row"><span class="txt"><span class="t1">Widget</span><span class="t2">Background 70 % · artwork shown</span></span><svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></a>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["Dark","Light"],"default":"Dark"},"scheme":{"editor":"enum","options":["Apricot","Blue","Green"],"default":"Apricot"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { y: 0, short: true, resume: true, auto: true, lrc: true, art: true }; }
+  renderVals() {
+    const lt = this.props.theme === 'Light';
+    const sc = this.props.scheme || 'Apricot';
+    const s = this.state;
+    const y = Math.max(0, s.y);
+    const t = (k) => () => this.setState({ [k]: !s[k] });
+    return {
+      tc: (lt ? 'light ' : 'dark ') + sc.toLowerCase(),
+      L: lt ? 'Light' : '',
+      onScroll: (e) => this.setState({ y: e.currentTarget.scrollTop }),
+      shift: (y * 0.3).toFixed(1),
+      alpha: Math.max(0, Math.min(1, 1 - y / (263 * 0.6))).toFixed(3),
+      shortOn: s.short, shortCls: s.short ? 'on' : '', flipShort: t('short'),
+      resumeOn: s.resume, resumeCls: s.resume ? 'on' : '', flipResume: t('resume'),
+      autoOn: s.auto, autoCls: s.auto ? 'on' : '', flipAuto: t('auto'),
+      lrcOn: s.lrc, lrcCls: s.lrc ? 'on' : '', flipLrc: t('lrc'),
+      artOn: s.art, artCls: s.art ? 'on' : '', flipArt: t('art')
+    };
+  }
+}
+</script>
+</body>
+</html>

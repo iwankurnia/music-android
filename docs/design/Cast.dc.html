@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Play on a speaker or TV</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,100..1000&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}a:hover{color:inherit}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}
+.dark{--card:#26292c;--chip:#2e3235;--tx:#eef0f1;--mu:#a9b0b5;--ol:#8a9297;--ac:#ffb68a;--on:#3a1d0b;--co:#5a3420;--onco:#ffdcc6;--dim:rgba(0,0,0,.62);--sheet:#1d2022}
+.light{--card:#F3EEEB;--chip:#ECE6E2;--tx:#1C1B1C;--mu:#5F5A5C;--ol:#7A7375;--ac:#9A4F24;--on:#FFFFFF;--co:#FFDBC9;--onco:#331200;--dim:rgba(30,20,15,.42);--sheet:#FFFFFF}
+.dark.blue{--sheet:#1f2227;--card:#282b30;--ac:#A8C7FA;--on:#062E6F;--co:#284777;--onco:#D6E3FF}
+.light.blue{--card:#F0F0F7;--chip:#E8E8F0;--ac:#415F91;--on:#FFFFFF;--co:#D6E3FF;--onco:#001B3E}
+.dark.green{--sheet:#1e221d;--card:#272c26;--ac:#A5D395;--on:#11380D;--co:#275021;--onco:#C1F0AF}
+.light.green{--card:#EFF3E9;--chip:#E8ECE3;--ac:#3B6939;--on:#FFFFFF;--co:#BCF0B4;--onco:#002204}
+.app{width:390px;height:844px;position:relative;overflow:hidden;color:var(--tx);font-family:'Roboto Flex',Roboto,system-ui,sans-serif}
+.grp{display:flex;flex-direction:column;gap:2px}
+.row{min-height:66px;padding:10px 14px 10px 10px;box-sizing:border-box;background:var(--card);border-radius:6px;display:flex;align-items:center;gap:14px;width:100%}
+.grp > :first-child{border-radius:22px 22px 6px 6px}
+.grp > :last-child{border-radius:6px 6px 22px 22px}
+.row.on{background:var(--co);color:var(--onco)}
+.row.on .t2{color:var(--onco)}
+.ic{width:44px;height:44px;border-radius:22px;background:var(--chip);display:flex;align-items:center;justify-content:center;flex:none}
+.row.on .ic{background:var(--ac);color:var(--on)}
+.txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.t1{font-size:16px;font-weight:600}
+.t2{font-size:13px;color:var(--mu)}
+.cap{margin:0;padding:0 8px;font-size:13px;font-weight:650;letter-spacing:.6px;text-transform:uppercase;color:var(--ac)}
+</style>
+</helmet>
+<div class="app {{tc}}">
+  <div aria-hidden="true" style="position: absolute; inset: 0;">
+    <dc-import name="NowPlaying" theme="{{themeName}}" scheme="{{schemeName}}" hint-size="390px,844px"></dc-import>
+  </div>
+  <a href="{{L}}NowPlaying.dc.html" aria-label="Close" style="position: absolute; inset: 0; background: var(--dim);"></a>
+
+  <section role="dialog" aria-modal="true" aria-label="Play on" style="position: absolute; left: 8px; right: 8px; bottom: 8px; padding: 10px 12px 22px; border-radius: 34px; background: var(--sheet); display: flex; flex-direction: column; gap: 14px;">
+    <span aria-hidden="true" style="width: 36px; height: 4px; border-radius: 2px; background: var(--ol); opacity: .6; align-self: center;"></span>
+    <div style="padding: 0 8px; display: flex; flex-direction: column; gap: 4px;">
+      <h2 style="margin: 0; font-size: 24px; font-weight: 750;">Play on</h2>
+      <p style="margin: 0; font-size: 14px; color: var(--mu);">Speakers and TVs on this Wi-Fi (DLNA / UPnP)</p>
+    </div>
+    <div class="grp" role="radiogroup" aria-label="Devices">
+      <sc-for list="{{devices}}" as="d" hint-placeholder-count="5">
+        <button class="row {{d.cls}}" role="radio" aria-checked="{{d.on}}" onClick="{{d.pick}}">
+          <span class="ic">
+            <sc-if value="{{d.phone}}" hint-placeholder-val="{{ false }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"></rect><path d="M11 18.5h2"></path></svg></sc-if>
+            <sc-if value="{{d.tv}}" hint-placeholder-val="{{ false }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="2"></rect><path d="M8 20h8"></path></svg></sc-if>
+            <sc-if value="{{d.spk}}" hint-placeholder-val="{{ true }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="3"></rect><circle cx="12" cy="14" r="3"></circle><path d="M12 7.5h.01"></path></svg></sc-if>
+            <sc-if value="{{d.bt}}" hint-placeholder-val="{{ false }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7l10 10-5 4V3l5 4L7 17"></path></svg></sc-if>
+          </span>
+          <span class="txt"><span class="t1">{{d.name}}</span><span class="t2">{{d.sub}}</span></span>
+        </button>
+      </sc-for>
+    </div>
+    <div style="display: flex; align-items: center; gap: 12px; padding: 0 8px;">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--mu); flex: none;"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5z"></path><path d="M15.5 9a4 4 0 010 6"></path></svg>
+      <label for="cast-vol" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);">Volume on {{curName}}</label>
+      <input id="cast-vol" type="range" min="0" max="100" value="{{vol}}" onChange="{{setVol}}" style="flex: 1; accent-color: var(--ac); height: 28px; margin: 0;">
+      <span style="width: 34px; text-align: right; font-size: 13px; color: var(--mu); font-variant-numeric: tabular-nums;">{{vol}}</span>
+    </div>
+    <p style="margin: 0; padding: 0 8px; font-size: 12px; line-height: 1.45; color: var(--mu);">Songs on Home NAS stream from the phone to the speaker. Phone-only songs play while Music stays open in the background.</p>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["Dark","Light"],"default":"Dark"},"scheme":{"editor":"enum","options":["Apricot","Blue","Green"],"default":"Apricot"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { cur: 'kitchen', vol: 42 }; }
+  renderVals() {
+    const lt = this.props.theme === 'Light';
+    const sc = this.props.scheme || 'Apricot';
+    const list = [
+      { id: 'phone', name: 'This phone', sub: 'Speaker', k: 'phone' },
+      { id: 'buds', name: 'Buds', sub: 'Bluetooth · battery 70 %', k: 'bt' },
+      { id: 'tv', name: 'Living room TV', sub: 'DLNA renderer · 192.168.1.42', k: 'tv' },
+      { id: 'kitchen', name: 'Kitchen speaker', sub: 'UPnP · playing now', k: 'spk' },
+      { id: 'amp', name: 'Study amplifier', sub: 'UPnP · FLAC up to 24-bit', k: 'spk' }
+    ];
+    const cur = list.find((d) => d.id === this.state.cur);
+    return {
+      tc: (lt ? 'light ' : 'dark ') + sc.toLowerCase(),
+      L: lt ? 'Light' : '', themeName: lt ? 'Light' : 'Dark', schemeName: sc,
+      devices: list.map((d) => ({ ...d, on: d.id === this.state.cur, cls: d.id === this.state.cur ? 'on' : '', phone: d.k === 'phone', tv: d.k === 'tv', spk: d.k === 'spk', bt: d.k === 'bt', pick: () => this.setState({ cur: d.id }) })),
+      curName: cur.name,
+      vol: this.state.vol,
+      setVol: (e) => this.setState({ vol: Number(e.target.value) })
+    };
+  }
+}
+</script>
+</body>
+</html>

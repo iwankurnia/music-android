@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mini player and tabs</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,100..1000&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}a:hover{color:inherit}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}
+.dark{--tx:#eef0f1;--mu:#a9b0b5;--ui:#c9cfd3;--ac:#ffb68a;--on:#3a1d0b;--co:#5a3420;--onco:#ffdcc6;--track:rgba(255,255,255,.14);--fade:rgba(16,19,20,0);--scrim:rgba(16,19,20,.94);--glass:rgba(36,40,43,.94);--sh:0 8px 24px rgba(0,0,0,.45)}
+.light{--tx:#1C1B1C;--mu:#5F5A5C;--ui:#4D484A;--ac:#9A4F24;--on:#FFFFFF;--co:#FFDBC9;--onco:#331200;--track:rgba(0,0,0,.1);--fade:rgba(251,248,246,0);--scrim:rgba(251,248,246,.94);--glass:rgba(236,230,226,.96);--sh:0 8px 24px rgba(60,40,30,.18)}
+.dark.blue{--ac:#A8C7FA;--on:#062E6F;--co:#284777;--onco:#D6E3FF;--fade:rgba(17,19,24,0);--scrim:rgba(17,19,24,.94);--glass:rgba(40,42,47,.94)}
+.light.blue{--ac:#415F91;--on:#FFFFFF;--co:#D6E3FF;--onco:#001B3E;--fade:rgba(249,249,255,0);--scrim:rgba(249,249,255,.94);--glass:rgba(232,232,240,.96)}
+.dark.green{--ac:#A5D395;--on:#11380D;--co:#275021;--onco:#C1F0AF;--fade:rgba(16,20,15,0);--scrim:rgba(16,20,15,.94);--glass:rgba(38,43,37,.94)}
+.light.green{--ac:#3B6939;--on:#FFFFFF;--co:#BCF0B4;--onco:#002204;--fade:rgba(247,251,241,0);--scrim:rgba(247,251,241,.94);--glass:rgba(232,236,227,.96)}
+.dock{width:390px;height:190px;position:relative;color:var(--tx);font-family:'Roboto Flex',Roboto,system-ui,sans-serif}
+.fade{position:absolute;inset:0;background:linear-gradient(180deg,var(--fade) 0%,var(--scrim) 42%);pointer-events:none}
+.mini{position:absolute;left:12px;right:12px;top:18px;height:64px;border-radius:32px;background:var(--glass);box-shadow:var(--sh);display:flex;align-items:center;gap:10px;padding:0 8px;box-sizing:border-box;overflow:hidden}
+.mb{width:44px;height:44px;border-radius:22px;display:flex;align-items:center;justify-content:center;flex:none}
+.nav{position:absolute;left:12px;right:12px;bottom:28px;height:60px}
+.segs{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;padding:6px;border-radius:30px;background:var(--glass);box-shadow:var(--sh)}
+.seg{height:44px;padding:0 15px;border-radius:22px;font-size:14px;font-weight:600;color:var(--ui);display:flex;align-items:center}
+.seg.on{background:var(--co);color:var(--onco)}
+.fab{position:absolute;right:0;top:0;width:60px;height:60px;border-radius:30px;background:var(--ac);color:var(--on);display:flex;align-items:center;justify-content:center;box-shadow:var(--sh)}
+.a4{background:radial-gradient(circle at 70% 75%,#ff8a5c 0%,#6b3b5a 45%,#2a2240 100%)}
+</style>
+</helmet>
+<div class="dock {{tc}}">
+  <div class="fade" aria-hidden="true"></div>
+  <sc-if value="{{mini}}" hint-placeholder-val="{{ true }}">
+    <div class="mini">
+      <a href="{{L}}NowPlaying.dc.html" style="flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px;" aria-label="Open Now Playing: Low Tide FM by Kite Radio">
+        <span class="a4" style="width: 48px; height: 48px; border-radius: 14px; flex: none;"></span>
+        <span style="min-width: 0; display: flex; flex-direction: column; gap: 2px;">
+          <span style="font-size: 15px; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Low Tide FM</span>
+          <span style="font-size: 13px; color: var(--mu); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Kite Radio · Home NAS</span>
+        </span>
+      </a>
+      <button class="mb" aria-label="{{playLabel}}" onClick="{{flip}}" style="background: var(--ac); color: var(--on);">
+        <sc-if value="{{playing}}" hint-placeholder-val="{{ true }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.5"></rect><rect x="14" y="5" width="4" height="14" rx="1.5"></rect></svg></sc-if>
+        <sc-if value="{{paused}}" hint-placeholder-val="{{ false }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 001.5.9l10-6.5a1 1 0 000-1.7l-10-6.5A1 1 0 008 5.5z"></path></svg></sc-if>
+      </button>
+      <button class="mb" aria-label="Next song"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5.5 6.6v10.8a1 1 0 001.6.8l7.4-5.4a1 1 0 000-1.6L7.1 5.8a1 1 0 00-1.6.8z"></path><rect x="16" y="5.5" width="2.6" height="13" rx="1.3"></rect></svg></button>
+      <span aria-hidden="true" style="position: absolute; left: 24px; right: 24px; bottom: 0; height: 3px; border-radius: 2px; background: var(--track);"><span style="display: block; width: 37%; height: 100%; border-radius: 2px; background: var(--ac);"></span></span>
+    </div>
+  </sc-if>
+  <nav class="nav" aria-label="Main views">
+    <div class="segs">
+      <a href="{{L}}Main.dc.html" class="seg {{onLib}}">Library</a>
+      <a href="{{L}}Playlists.dc.html" class="seg {{onPl}}">Playlists</a>
+      <a href="{{L}}Radio.dc.html" class="seg {{onRa}}">Radio</a>
+    </div>
+    <a href="{{L}}Search.dc.html" aria-label="Search" class="fab"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="M16 16l4.5 4.5"></path></svg></a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["Dark","Light"],"default":"Dark"},"scheme":{"editor":"enum","options":["Apricot","Blue","Green"],"default":"Apricot"},"tab":{"editor":"enum","options":["Library","Playlists","Radio","None"],"default":"Library"},"mini":{"editor":"boolean","default":true},"$preview":{"width":390,"height":190}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { playing: true }; }
+  renderVals() {
+    const lt = this.props.theme === 'Light';
+    const tab = this.props.tab || 'Library';
+    const p = this.state.playing;
+    return {
+      tc: (lt ? 'light ' : 'dark ') + String(this.props.scheme || 'Apricot').toLowerCase(),
+      L: lt ? 'Light' : '',
+      mini: this.props.mini ?? true,
+      onLib: tab === 'Library' ? 'on' : '',
+      onPl: tab === 'Playlists' ? 'on' : '',
+      onRa: tab === 'Radio' ? 'on' : '',
+      playing: p, paused: !p, playLabel: p ? 'Pause' : 'Play',
+      flip: () => this.setState({ playing: !p })
+    };
+  }
+}
+</script>
+</body>
+</html>

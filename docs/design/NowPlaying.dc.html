@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Now Playing</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,100..1000&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}a:hover{color:inherit}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+.dark{--bg:#101314;--tx:#eef0f1;--mu:#c3c0c8;--ac:#ffb68a;--on:#3a1d0b;--co:#5a3420;--onco:#ffdcc6;--glass:rgba(255,255,255,.1);--glass2:rgba(255,255,255,.16);--np:radial-gradient(120% 70% at 50% 0%,#7a3f5e 0%,#3a2748 45%,#141318 100%);--sh:0 24px 60px rgba(0,0,0,.5)}
+.light{--bg:#FBF8F6;--tx:#1C1B1C;--mu:#57505a;--ac:#9A4F24;--on:#FFFFFF;--co:#FFDBC9;--onco:#331200;--glass:rgba(255,255,255,.55);--glass2:rgba(255,255,255,.75);--np:radial-gradient(120% 70% at 50% 0%,#ffd2bd 0%,#f1dcec 50%,#fbf8f6 100%);--sh:0 24px 60px rgba(90,40,60,.25)}
+.dark.blue{--ac:#A8C7FA;--on:#062E6F;--co:#284777;--onco:#D6E3FF}
+.light.blue{--ac:#415F91;--on:#FFFFFF;--co:#D6E3FF;--onco:#001B3E}
+.dark.green{--ac:#A5D395;--on:#11380D;--co:#275021;--onco:#C1F0AF}
+.light.green{--ac:#3B6939;--on:#FFFFFF;--co:#BCF0B4;--onco:#002204}
+.app{width:390px;height:844px;position:relative;overflow:hidden;background:var(--np);color:var(--tx);font-family:'Roboto Flex',Roboto,system-ui,sans-serif}
+.circ{width:44px;height:44px;border-radius:22px;background:var(--glass);display:flex;align-items:center;justify-content:center;flex:none}
+.ctl{width:64px;height:64px;border-radius:32px;background:var(--glass);display:flex;align-items:center;justify-content:center;flex:none}
+.tog{width:44px;height:44px;border-radius:22px;display:flex;align-items:center;justify-content:center;color:var(--mu);flex:none}
+.tog.on{background:var(--co);color:var(--onco)}
+.tool{width:52px;height:52px;border-radius:26px;display:flex;align-items:center;justify-content:center}
+.badge{height:28px;padding:0 10px;border-radius:14px;background:var(--glass);font-size:12px;font-weight:650;letter-spacing:.3px;display:inline-flex;align-items:center;gap:6px;color:var(--mu)}
+.a4{background:radial-gradient(circle at 70% 75%,#ff8a5c 0%,#6b3b5a 45%,#2a2240 100%)}
+.cookie{clip-path:polygon(100.0% 50.0%,98.7% 54.3%,95.6% 58.0%,92.2% 61.3%,90.0% 64.6%,89.6% 68.5%,90.1% 73.1%,90.1% 78.1%,88.3% 82.1%,84.6% 84.6%,79.8% 85.5%,75.1% 85.8%,71.3% 86.9%,68.5% 89.6%,65.8% 93.5%,62.7% 97.2%,58.7% 99.2%,54.3% 98.7%,50.0% 96.3%,46.2% 93.5%,42.6% 91.9%,38.7% 92.2%,34.2% 93.5%,29.3% 94.3%,25.0% 93.3%,21.9% 90.1%,20.2% 85.5%,19.1% 80.9%,17.4% 77.4%,14.2% 75.1%,9.9% 73.1%,5.7% 70.7%,3.0% 67.1%,2.8% 62.7%,4.4% 58.0%,6.5% 53.8%,7.4% 50.0%,6.5% 46.2%,4.4% 42.0%,2.8% 37.3%,3.0% 32.9%,5.7% 29.3%,9.9% 26.9%,14.2% 24.9%,17.4% 22.6%,19.1% 19.1%,20.2% 14.5%,21.9% 9.9%,25.0% 6.7%,29.3% 5.7%,34.2% 6.5%,38.7% 7.8%,42.6% 8.1%,46.2% 6.5%,50.0% 3.7%,54.3% 1.3%,58.7% 0.8%,62.7% 2.8%,65.8% 6.5%,68.5% 10.4%,71.3% 13.1%,75.1% 14.2%,79.8% 14.5%,84.6% 15.4%,88.3% 17.9%,90.1% 21.9%,90.1% 26.9%,89.6% 31.5%,90.0% 35.4%,92.2% 38.7%,95.6% 42.0%,98.7% 45.7%)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+</style>
+</helmet>
+<div class="app {{tc}}">
+  <div style="position: absolute; left: 12px; right: 12px; top: 40px; height: 44px;">
+    <a href="{{back}}" aria-label="Close Now Playing" class="circ" style="position: absolute; left: 0; top: 0;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9.5l6 6 6-6"></path></svg></a>
+    <a href="{{fromHref}}" style="position: absolute; left: 50%; top: 2px; transform: translateX(-50%); height: 40px; padding: 0 16px; border-radius: 20px; background: var(--glass); display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; white-space: nowrap;">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="7" rx="2"></rect><rect x="4" y="13" width="16" height="7" rx="2"></rect></svg>{{from}}
+    </a>
+    <a href="{{L}}SongMenu.dc.html" aria-label="More for this song" class="circ" style="position: absolute; right: 0; top: 0;"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5.5" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle cx="12" cy="18.5" r="1.8"></circle></svg></a>
+  </div>
+
+  <sc-if value="{{song}}" hint-placeholder-val="{{ true }}">
+    <div class="a4" role="img" aria-label="Album art: Monsoon Static" style="position: absolute; left: 32px; top: 108px; width: 326px; height: 326px; border-radius: 32px; box-shadow: var(--sh);"></div>
+  </sc-if>
+  <sc-if value="{{radio}}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; left: 47px; top: 112px; width: 296px; height: 296px;">
+      <div class="cookie" role="img" aria-label="Station logo: Kopi Jazz Radio" style="width: 296px; height: 296px; background: linear-gradient(160deg,#ffd46b 0%,#ff8a5c 55%,#a2456e 100%); display: flex; align-items: center; justify-content: center; color: #3a1d0b;">
+        <svg width="96" height="96" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9h12v4a6 6 0 01-12 0z"></path><path d="M17 10h1.5a2.5 2.5 0 010 5H17M8 4.5c0 1 1 1.5 1 2.5M11.5 4.5c0 1 1 1.5 1 2.5"></path></svg>
+      </div>
+      <span style="position: absolute; left: 50%; bottom: 6px; transform: translateX(-50%); height: 30px; padding: 0 12px; border-radius: 15px; background: #ba1a1a; color: #fff; font-size: 12px; font-weight: 750; letter-spacing: 1px; display: inline-flex; align-items: center; gap: 6px;"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 4px; background: #fff;"></span>LIVE</span>
+    </div>
+  </sc-if>
+
+  <div style="position: absolute; left: 24px; right: 24px; top: 462px; display: flex; align-items: flex-start; gap: 12px;">
+    <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px;">
+      <h1 style="margin: 0; font-size: 28px; line-height: 1.1; font-weight: 740; font-stretch: 112%; letter-spacing: -.4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{title}}</h1>
+      <span style="font-size: 17px; color: var(--mu); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{artist}}</span>
+    </div>
+    <button class="tog {{heartCls}}" aria-label="Favourite" aria-pressed="{{fav}}" onClick="{{flipFav}}" style="background: var(--glass);"><svg width="22" height="22" viewBox="0 0 24 24" fill="{{heartFill}}" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.6-7 10-7 10z"></path></svg></button>
+  </div>
+
+  <sc-if value="{{song}}" hint-placeholder-val="{{ true }}">
+    <div style="position: absolute; left: 24px; right: 24px; top: 540px; display: flex; flex-direction: column; gap: 4px;">
+      <label for="np-seek" class="sr">Position</label>
+      <input id="np-seek" type="range" min="0" max="310" value="{{pos}}" onChange="{{seek}}" style="width: 100%; accent-color: var(--ac); height: 28px; margin: 0;">
+      <div style="display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--mu); font-variant-numeric: tabular-nums;"><span>{{posLabel}}</span><span class="badge" style="height: 24px;">FLAC · 24-bit · 48 kHz</span><span>-{{leftLabel}}</span></div>
+    </div>
+  </sc-if>
+  <sc-if value="{{radio}}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; left: 24px; right: 24px; top: 540px; display: flex; flex-direction: column; gap: 10px;">
+      <div style="height: 6px; border-radius: 3px; background: var(--ac); opacity: .9;"></div>
+      <div style="display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--mu);"><span>Live for 42 min</span><span class="badge" style="height: 24px;">AAC · 128 kbps</span><span>Jakarta</span></div>
+    </div>
+  </sc-if>
+
+  <div style="position: absolute; left: 12px; right: 12px; top: 612px; height: 80px; display: flex; align-items: center; justify-content: space-between;">
+    <sc-if value="{{song}}" hint-placeholder-val="{{ true }}"><button class="tog {{shufCls}}" aria-label="Shuffle" aria-pressed="{{shuf}}" onClick="{{flipShuf}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h3c4.5 0 5.5 10 10 10h3M17.5 14l2.5 3-2.5 3M4 17h3c1.5 0 2.5-1 3.3-2.6M13.7 9.6C14.5 8 15.5 7 17 7h3M17.5 4l2.5 3-2.5 3"></path></svg></button></sc-if>
+    <sc-if value="{{radio}}" hint-placeholder-val="{{ false }}"><span style="width: 44px;"></span></sc-if>
+    <button class="ctl" aria-label="{{prevLabel}}"><svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.5 6.6v10.8a1 1 0 01-1.6.8l-7.4-5.4a1 1 0 010-1.6l7.4-5.4a1 1 0 011.6.8z"></path><rect x="5.4" y="5.5" width="2.6" height="13" rx="1.3"></rect></svg></button>
+    <button aria-label="{{playLabel}}" onClick="{{flip}}" style="width: 108px; height: 80px; border-radius: {{playRadius}}; background: var(--ac); color: var(--on); display: flex; align-items: center; justify-content: center; transition: border-radius .25s;">
+      <sc-if value="{{playing}}" hint-placeholder-val="{{ true }}"><svg width="36" height="36" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.5"></rect><rect x="14" y="5" width="4" height="14" rx="1.5"></rect></svg></sc-if>
+      <sc-if value="{{paused}}" hint-placeholder-val="{{ false }}"><svg width="36" height="36" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 001.5.9l10-6.5a1 1 0 000-1.7l-10-6.5A1 1 0 008 5.5z"></path></svg></sc-if>
+    </button>
+    <button class="ctl" aria-label="{{nextLabel}}"><svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5.5 6.6v10.8a1 1 0 001.6.8l7.4-5.4a1 1 0 000-1.6L7.1 5.8a1 1 0 00-1.6.8z"></path><rect x="16" y="5.5" width="2.6" height="13" rx="1.3"></rect></svg></button>
+    <sc-if value="{{song}}" hint-placeholder-val="{{ true }}"><button class="tog {{repCls}}" aria-label="{{repLabel}}" onClick="{{nextRep}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11V9a3 3 0 013-3h11M16 3l3 3-3 3M19 13v2a3 3 0 01-3 3H5M8 21l-3-3 3-3"></path></svg><sc-if value="{{repOne}}" hint-placeholder-val="{{ false }}"><span style="font-size: 10px; font-weight: 800; margin-left: -6px; margin-top: -14px;">1</span></sc-if></button></sc-if>
+    <sc-if value="{{radio}}" hint-placeholder-val="{{ false }}"><span style="width: 44px;"></span></sc-if>
+  </div>
+
+  <nav aria-label="Now Playing tools" style="position: absolute; left: 50%; bottom: 40px; transform: translateX(-50%); display: flex; gap: 2px; padding: 6px; border-radius: 32px; background: var(--glass);">
+    <a href="{{L}}Lyrics.dc.html" class="tool" aria-label="Lyrics"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5h14a1 1 0 011 1v10a1 1 0 01-1 1H10l-5 4v-4H5a1 1 0 01-1-1v-10a1 1 0 011-1z"></path><path d="M8 9h8M8 12.5h5"></path></svg></a>
+    <a href="{{L}}Queue.dc.html" class="tool" aria-label="Up next"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 11h16M4 16h9"></path><path d="M16.5 14.5l4 2.5-4 2.5z"></path></svg></a>
+    <a href="{{L}}Cast.dc.html" class="tool" aria-label="Play on a speaker or TV"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17a4 4 0 014 4M3 13a8 8 0 018 8M3 9.5V6a2 2 0 012-2h14a2 2 0 012 2v12a2 2 0 01-2 2h-5"></path></svg></a>
+    <a href="{{L}}Sleep.dc.html" class="tool" aria-label="Sleep timer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 14.5A8 8 0 019.5 4.5a8 8 0 1010 10z"></path></svg></a>
+    <a href="{{L}}Equaliser.dc.html" class="tool" aria-label="Sound and equaliser"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4v16M12 4v16M18 4v16"></path><circle cx="6" cy="14" r="2.2" fill="currentColor"></circle><circle cx="12" cy="8" r="2.2" fill="currentColor"></circle><circle cx="18" cy="15.5" r="2.2" fill="currentColor"></circle></svg></a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["Dark","Light"],"default":"Dark"},"scheme":{"editor":"enum","options":["Apricot","Blue","Green"],"default":"Apricot"},"mode":{"editor":"enum","options":["Song","Radio"],"default":"Song"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { pos: 115, playing: true, fav: true, shuf: false, rep: 0 }; }
+  renderVals() {
+    const lt = this.props.theme === 'Light';
+    const radio = this.props.mode === 'Radio';
+    const s = this.state;
+    const L = lt ? 'Light' : '';
+    const mmss = (t) => Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0');
+    const reps = ['Repeat off', 'Repeat all', 'Repeat one'];
+    return {
+      tc: (lt ? 'light ' : 'dark ') + String(this.props.scheme || 'Apricot').toLowerCase(),
+      L: L,
+      back: L + (radio ? 'Radio.dc.html' : 'Main.dc.html'),
+      fromHref: L + (radio ? 'Radio.dc.html' : 'Album.dc.html'),
+      song: !radio, radio: radio,
+      from: radio ? 'Radio · Favourites' : 'Home NAS · Monsoon Static',
+      title: radio ? 'Kopi Jazz Radio' : 'Low Tide FM',
+      artist: radio ? 'Now: Sunday Brew, Tania Hart Trio' : 'Kite Radio',
+      pos: s.pos, posLabel: mmss(s.pos), leftLabel: mmss(310 - s.pos),
+      seek: (e) => this.setState({ pos: Number(e.target.value) }),
+      playing: s.playing, paused: !s.playing, playLabel: s.playing ? 'Pause' : 'Play',
+      playRadius: s.playing ? '28px' : '40px',
+      flip: () => this.setState({ playing: !s.playing }),
+      prevLabel: radio ? 'Previous station' : 'Previous song',
+      nextLabel: radio ? 'Next station' : 'Next song',
+      fav: s.fav, heartCls: s.fav ? 'on' : '', heartFill: s.fav ? 'currentColor' : 'none',
+      flipFav: () => this.setState({ fav: !s.fav }),
+      shuf: s.shuf, shufCls: s.shuf ? 'on' : '', flipShuf: () => this.setState({ shuf: !s.shuf }),
+      repCls: s.rep ? 'on' : '', repOne: s.rep === 2, repLabel: reps[s.rep],
+      nextRep: () => this.setState({ rep: (s.rep + 1) % 3 })
+    };
+  }
+}
+</script>
+</body>
+</html>

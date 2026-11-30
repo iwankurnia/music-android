@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Playlists</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,100..1000&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}a:hover{color:inherit}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}
+.dark{--bg:#101314;--card:#1a1d1f;--chip:#24282b;--tx:#eef0f1;--mu:#a9b0b5;--ac:#ffb68a;--on:#3a1d0b;--co:#5a3420;--onco:#ffdcc6}
+.light{--bg:#FBF8F6;--card:#F3EEEB;--chip:#ECE6E2;--tx:#1C1B1C;--mu:#5F5A5C;--ac:#9A4F24;--on:#FFFFFF;--co:#FFDBC9;--onco:#331200}
+.dark.blue{--bg:#111318;--card:#1D2024;--chip:#282A2F;--ac:#A8C7FA;--on:#062E6F;--co:#284777;--onco:#D6E3FF}
+.light.blue{--bg:#F9F9FF;--card:#F0F0F7;--chip:#E8E8F0;--ac:#415F91;--on:#FFFFFF;--co:#D6E3FF;--onco:#001B3E}
+.dark.green{--bg:#10140F;--card:#1C201B;--chip:#262B25;--ac:#A5D395;--on:#11380D;--co:#275021;--onco:#C1F0AF}
+.light.green{--bg:#F7FBF1;--card:#EFF3E9;--chip:#E8ECE3;--ac:#3B6939;--on:#FFFFFF;--co:#BCF0B4;--onco:#002204}
+.app{width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--tx);font-family:'Roboto Flex',Roboto,system-ui,sans-serif}
+.scroll{position:absolute;inset:0;overflow-y:auto;scrollbar-width:none}
+.col{padding:0 12px 210px;box-sizing:border-box;display:flex;flex-direction:column;gap:16px}
+.head{height:263px;margin-bottom:16px;padding:0 0 0 8px;box-sizing:border-box;display:flex;align-items:flex-end;gap:12px;will-change:transform,opacity}
+.h1{margin:0;font-size:52px;line-height:56px;font-weight:800;letter-spacing:-1px}
+.sub{margin:8px 0 0;font-size:16px;line-height:22px;color:var(--mu)}
+.circ{width:44px;height:44px;border-radius:22px;background:var(--chip);display:flex;align-items:center;justify-content:center;flex:none}
+.cap{margin:0;padding:0 8px;font-size:13px;font-weight:650;letter-spacing:.6px;text-transform:uppercase;color:var(--ac)}
+.grp{display:flex;flex-direction:column;gap:2px}
+.row{min-height:66px;padding:8px 14px 8px 8px;box-sizing:border-box;background:var(--card);border-radius:6px;display:flex;align-items:center;gap:12px;width:100%}
+.grp > :first-child{border-radius:22px 22px 6px 6px}
+.grp > :last-child{border-radius:6px 6px 22px 22px}
+.ic{width:50px;height:50px;border-radius:16px;display:flex;align-items:center;justify-content:center;flex:none}
+.sm{background:var(--co);color:var(--onco)}
+.txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.t1{font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t2{font-size:13px;color:var(--mu);font-variant-numeric:tabular-nums}
+.mosaic{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;overflow:hidden}
+.mosaic span{display:block}
+.dark{--sheet:#1d2022;--dim:rgba(0,0,0,.6)}.light{--sheet:#FFFFFF;--dim:rgba(30,20,15,.4)}
+.menu{position:absolute;right:12px;top:270px;width:260px;padding:8px;border-radius:28px;background:var(--sheet);box-shadow:0 8px 24px rgba(0,0,0,.35);display:flex;flex-direction:column;gap:2px;z-index:3}
+.mi{height:52px;padding:0 14px;border-radius:26px;display:flex;align-items:center;gap:12px;font-size:15px;font-weight:550;width:100%;box-sizing:border-box}
+.field{display:flex;flex-direction:column;gap:4px;padding:10px 18px;border-radius:20px;background:var(--card)}
+.field label{font-size:12px;font-weight:650;color:var(--mu)}
+.field input{border:0;outline:0;background:none;font:inherit;color:var(--tx);font-size:16px;padding:0}
+.a1{background:linear-gradient(160deg,#f7c58a 0%,#ee8a5f 45%,#7a3b5c 100%)}
+.a2{background:linear-gradient(200deg,#9ad7f2 0%,#3f7fb0 55%,#1d2f52 100%)}
+.a3{background:radial-gradient(circle at 30% 30%,#c8ec9a 0%,#5fa548 50%,#24502a 100%)}
+.a4{background:radial-gradient(circle at 70% 75%,#ff8a5c 0%,#6b3b5a 45%,#2a2240 100%)}
+.a5{background:radial-gradient(circle at 70% 20%,#ffe0ec 0%,#ffb3cf 35%,#a2456e 100%)}
+.a6{background:linear-gradient(135deg,#f1ddb0 0%,#d9a85f 50%,#8a5a2b 100%)}
+.a7{background:linear-gradient(135deg,#d0d6da 0%,#7d878d 55%,#3b4246 100%)}
+.a8{background:conic-gradient(from 200deg at 60% 60%,#d6c2ff,#7c5cc4,#3a2d52,#d6c2ff)}
+</style>
+</helmet>
+<div class="app {{tc}}">
+  <div class="scroll" onScroll="{{onScroll}}">
+    <div class="col">
+      <header class="head" style="transform: translateY({{shift}}px); opacity: {{alpha}};">
+        <div style="flex: 1; min-width: 0;">
+          <h1 class="h1">Playlists</h1>
+          <p class="sub">4 smart · 8 of yours</p>
+        </div>
+        <button aria-label="New playlist" aria-expanded="{{menu}}" onClick="{{flipMenu}}" class="circ" style="background: var(--ac); color: var(--on);"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button>
+      </header>
+
+      <a href="{{L}}Stats.dc.html" style="display: flex; align-items: center; gap: 14px; padding: 16px 16px 16px 20px; border-radius: 28px; background: var(--co); color: var(--onco); margin-top: -16px;">
+        <span style="flex: 1; display: flex; flex-direction: column; gap: 4px;">
+          <span style="font-size: 13px; font-weight: 650; letter-spacing: .6px; text-transform: uppercase;">This month</span>
+          <span style="font-size: 28px; font-weight: 800; font-variant-numeric: tabular-nums;">31 h 20 min</span>
+          <span style="font-size: 13px;">Top artist Kite Radio · 412 songs played</span>
+        </span>
+        <span style="display: flex; align-items: flex-end; gap: 4px; height: 56px;" aria-hidden="true">
+          <span style="width: 8px; height: 30%; border-radius: 4px; background: var(--ac); opacity: .6;"></span>
+          <span style="width: 8px; height: 55%; border-radius: 4px; background: var(--ac); opacity: .6;"></span>
+          <span style="width: 8px; height: 42%; border-radius: 4px; background: var(--ac); opacity: .6;"></span>
+          <span style="width: 8px; height: 80%; border-radius: 4px; background: var(--ac); opacity: .6;"></span>
+          <span style="width: 8px; height: 100%; border-radius: 4px; background: var(--ac);"></span>
+        </span>
+      </a>
+
+      <h2 class="cap">Smart</h2>
+      <div class="grp">
+        <a href="{{L}}PlaylistSmart.dc.html" class="row"><span class="ic sm"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"></path></svg></span><span class="txt"><span class="t1">Most played</span><span class="t2">Played 10 times or more · 50 songs</span></span></a>
+        <a href="{{L}}PlaylistSmart.dc.html" class="row"><span class="ic sm"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 7.5V12l3 2"></path></svg></span><span class="txt"><span class="t1">Recently added</span><span class="t2">Added in the last 30 days · 38 songs</span></span></a>
+        <a href="{{L}}PlaylistSmart.dc.html" class="row"><span class="ic sm"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M6 6l12 12"></path></svg></span><span class="txt"><span class="t1">Never played</span><span class="t2">Play count is 0 · 214 songs</span></span></a>
+        <a href="{{L}}PlaylistSmart.dc.html" class="row"><span class="ic sm"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.6-7 10-7 10z"></path></svg></span><span class="txt"><span class="t1">Favourites</span><span class="t2">Hearted songs · 77 songs</span></span></a>
+      </div>
+
+      <h2 class="cap">Yours</h2>
+      <div class="grp">
+        <a href="{{L}}Playlist.dc.html" class="row"><span class="ic mosaic"><span class="a4"></span><span class="a2"></span><span class="a1"></span><span class="a8"></span></span><span class="txt"><span class="t1">Commute</span><span class="t2">40 songs · 2 h 41 min · downloaded</span></span></a>
+        <a href="{{L}}Playlist.dc.html" class="row"><span class="ic mosaic"><span class="a3"></span><span class="a6"></span><span class="a7"></span><span class="a5"></span></span><span class="txt"><span class="t1">Sunday morning</span><span class="t2">22 songs · 1 h 28 min</span></span></a>
+        <a href="{{L}}Playlist.dc.html" class="row"><span class="ic mosaic"><span class="a5"></span><span class="a1"></span><span class="a2"></span><span class="a3"></span></span><span class="txt"><span class="t1">Road trip Bali</span><span class="t2">64 songs · 4 h 12 min</span></span></a>
+      </div>
+    </div>
+  </div>
+
+  <div style="position: absolute; left: 0; right: 0; bottom: 0; height: 190px;">
+    <dc-import name="Dock" theme="{{themeName}}" scheme="{{schemeName}}" tab="Playlists" hint-size="390px,190px"></dc-import>
+  </div>
+
+  <sc-if value="{{menu}}" hint-placeholder-val="{{ false }}">
+    <div class="menu" role="menu" aria-label="New">
+      <button class="mi" role="menuitem" onClick="{{openName}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h11M4 11h11M4 16h7"></path><path d="M18 13v6M15 16h6"></path></svg>Playlist</button>
+      <a class="mi" role="menuitem" href="{{L}}SmartPlaylist.dc.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"></path></svg>Smart playlist from rules</a>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{naming}}" hint-placeholder-val="{{ false }}">
+    <button aria-label="Close" onClick="{{closeName}}" style="position: absolute; inset: 0; background: var(--dim);"></button>
+    <section role="dialog" aria-modal="true" aria-label="New playlist" style="position: absolute; left: 24px; right: 24px; top: 290px; padding: 24px 20px 20px; border-radius: 32px; background: var(--sheet); display: flex; flex-direction: column; gap: 16px;">
+      <h2 style="margin: 0; padding: 0 4px; font-size: 24px; font-weight: 750;">New playlist</h2>
+      <div class="field"><label for="pl-name">Name</label><input id="pl-name" value="Late night drives"></div>
+      <div style="display: flex; justify-content: flex-end; gap: 8px;">
+        <button onClick="{{closeName}}" style="height: 48px; padding: 0 20px; border-radius: 24px; background: var(--chip); font-size: 15px; font-weight: 650;">Cancel</button>
+        <a href="{{L}}Playlist.dc.html" style="height: 48px; padding: 0 24px; border-radius: 24px; background: var(--ac); color: var(--on); font-size: 15px; font-weight: 650; display: inline-flex; align-items: center;">Create</a>
+      </div>
+    </section>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["Dark","Light"],"default":"Dark"},"scheme":{"editor":"enum","options":["Apricot","Blue","Green"],"default":"Apricot"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { y: 0, menu: false, naming: false }; }
+  renderVals() {
+    const lt = this.props.theme === 'Light';
+    const sc = this.props.scheme || 'Apricot';
+    const y = Math.max(0, this.state.y);
+    return {
+      tc: (lt ? 'light ' : 'dark ') + sc.toLowerCase(),
+      L: lt ? 'Light' : '', themeName: lt ? 'Light' : 'Dark', schemeName: sc,
+      menu: this.state.menu, flipMenu: () => this.setState({ menu: !this.state.menu }),
+      naming: this.state.naming, openName: () => this.setState({ menu: false, naming: true }), closeName: () => this.setState({ naming: false }),
+      onScroll: (e) => this.setState({ y: e.currentTarget.scrollTop }),
+      shift: (y * 0.3).toFixed(1),
+      alpha: Math.max(0, Math.min(1, 1 - y / (263 * 0.6))).toFixed(3)
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Album: Monsoon Static</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,100..1000&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}a:hover{color:inherit}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}
+.dark{--bg:#101314;--card:#1a1d1f;--chip:#24282b;--tx:#eef0f1;--mu:#a9b0b5;--ui:#c9cfd3;--ol:#8a9297;--ac:#ffb68a;--on:#3a1d0b;--co:#5a3420;--onco:#ffdcc6;--sh:0 20px 50px rgba(0,0,0,.5)}
+.light{--bg:#FBF8F6;--card:#F3EEEB;--chip:#ECE6E2;--tx:#1C1B1C;--mu:#5F5A5C;--ui:#4D484A;--ol:#7A7375;--ac:#9A4F24;--on:#FFFFFF;--co:#FFDBC9;--onco:#331200;--sh:0 20px 50px rgba(90,40,60,.22)}
+.dark.blue{--bg:#111318;--card:#1D2024;--chip:#282A2F;--ac:#A8C7FA;--on:#062E6F;--co:#284777;--onco:#D6E3FF}
+.light.blue{--bg:#F9F9FF;--card:#F0F0F7;--chip:#E8E8F0;--ac:#415F91;--on:#FFFFFF;--co:#D6E3FF;--onco:#001B3E}
+.dark.green{--bg:#10140F;--card:#1C201B;--chip:#262B25;--ac:#A5D395;--on:#11380D;--co:#275021;--onco:#C1F0AF}
+.light.green{--bg:#F7FBF1;--card:#EFF3E9;--chip:#E8ECE3;--ac:#3B6939;--on:#FFFFFF;--co:#BCF0B4;--onco:#002204}
+.app{width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--tx);font-family:'Roboto Flex',Roboto,system-ui,sans-serif}
+.scroll{position:absolute;inset:0;overflow-y:auto;scrollbar-width:none}
+.col{padding:0 12px 210px;box-sizing:border-box;display:flex;flex-direction:column;gap:18px}
+.circ{width:44px;height:44px;border-radius:22px;background:var(--chip);display:flex;align-items:center;justify-content:center;flex:none}
+.pill{height:52px;padding:0 24px;border-radius:26px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:15px;font-weight:650;white-space:nowrap}
+.grp{display:flex;flex-direction:column;gap:2px}
+.row{min-height:58px;padding:6px 6px 6px 14px;box-sizing:border-box;background:var(--card);border-radius:6px;display:flex;align-items:center;gap:14px;width:100%}
+.grp > :first-child{border-radius:22px 22px 6px 6px}
+.grp > :last-child{border-radius:6px 6px 22px 22px}
+.no{width:22px;text-align:center;font-size:14px;color:var(--mu);font-variant-numeric:tabular-nums;flex:none}
+.tt{flex:1;min-width:0;font-size:16px;font-weight:550;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.du{font-size:13px;color:var(--mu);font-variant-numeric:tabular-nums}
+.more{width:40px;height:40px;border-radius:20px;display:flex;align-items:center;justify-content:center;color:var(--mu);flex:none}
+.cur{background:var(--co);color:var(--onco)}
+.cur .no,.cur .du,.cur .more{color:var(--onco)}
+.a4{background:radial-gradient(circle at 70% 75%,#ff8a5c 0%,#6b3b5a 45%,#2a2240 100%)}
+</style>
+</helmet>
+<div class="app {{tc}}">
+  <div class="scroll" onScroll="{{onScroll}}">
+    <div class="col">
+      <header style="padding-top: 56px; display: flex; flex-direction: column; gap: 18px; transform: translateY({{shift}}px); opacity: {{alpha}}; will-change: transform, opacity;">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+          <a href="{{L}}Albums.dc.html" aria-label="Back to Albums" class="circ"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></a>
+          <span style="display: flex; gap: 8px;">
+            <a href="{{L}}Downloads.dc.html" aria-label="Download album for offline" class="circ"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"></path></svg></a>
+            <a href="{{L}}TagEditor.dc.html" aria-label="Edit tags and art" class="circ"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"></path><path d="M13.5 6.5l4 4"></path></svg></a>
+          </span>
+        </div>
+        <div class="a4" role="img" aria-label="Album art: Monsoon Static" style="width: 250px; height: 250px; border-radius: 30px; align-self: center; box-shadow: var(--sh);"></div>
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; padding: 0 8px;">
+          <h1 style="margin: 0; font-size: 30px; line-height: 34px; font-weight: 800; letter-spacing: -.5px;">Monsoon Static</h1>
+          <a href="{{L}}Artist.dc.html" style="font-size: 18px; font-weight: 600; color: var(--ac);">Kite Radio</a>
+          <span style="font-size: 14px; color: var(--mu);">Indie pop · 2024 · FLAC 24-bit</span>
+        </div>
+      </header>
+
+      <div style="display: flex; justify-content: center; gap: 10px;">
+        <a href="{{L}}NowPlaying.dc.html" class="pill" style="background: var(--ac); color: var(--on);"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 001.5.9l10-6.5a1 1 0 000-1.7l-10-6.5A1 1 0 008 5.5z"></path></svg>Play</a>
+        <a href="{{L}}NowPlaying.dc.html" class="pill" style="background: var(--co); color: var(--onco);"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h3c4.5 0 5.5 10 10 10h3M17.5 14l2.5 3-2.5 3M4 17h3c1.5 0 2.5-1 3.3-2.6M13.7 9.6C14.5 8 15.5 7 17 7h3M17.5 4l2.5 3-2.5 3"></path></svg>Shuffle</a>
+      </div>
+
+      <ol class="grp" style="list-style: none; margin: 0; padding: 0;" aria-label="Songs">
+        <sc-for list="{{tracks}}" as="t" hint-placeholder-count="8">
+          <li class="row {{t.cls}}">
+            <span class="no">{{t.no}}</span>
+            <button class="tt" onClick="{{t.pick}}">{{t.title}}</button>
+            <span class="du">{{t.len}}</span>
+            <a href="{{L}}SongMenu.dc.html" class="more" aria-label="More for {{t.title}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5.5" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle cx="12" cy="18.5" r="1.8"></circle></svg></a>
+          </li>
+        </sc-for>
+      </ol>
+
+      <p style="margin: 0; padding: 0 8px; font-size: 13px; line-height: 1.5; color: var(--mu);">8 songs, 35 minutes · From Home NAS, /Music/Kite Radio/Monsoon Static · Added 26 Nov 2026</p>
+    </div>
+  </div>
+
+  <div style="position: absolute; left: 0; right: 0; bottom: 0; height: 190px;">
+    <dc-import name="Dock" theme="{{themeName}}" scheme="{{schemeName}}" tab="Library" hint-size="390px,190px"></dc-import>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["Dark","Light"],"default":"Dark"},"scheme":{"editor":"enum","options":["Apricot","Blue","Green"],"default":"Apricot"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { y: 0, cur: 4 }; }
+  renderVals() {
+    const lt = this.props.theme === 'Light';
+    const sc = this.props.scheme || 'Apricot';
+    const y = Math.max(0, this.state.y);
+    const list = [['Rain on Tin Roofs', '3:41'], ['Ojek at Midnight', '4:02'], ['Static Bloom', '3:18'], ['Low Tide FM', '5:10'], ['Paper Lanterns', '3:55'], ['Kemang Lights', '4:27'], ['Last Train to Bogor', '4:48'], ['Afterglow', '6:12']];
+    return {
+      tc: (lt ? 'light ' : 'dark ') + sc.toLowerCase(),
+      L: lt ? 'Light' : '', themeName: lt ? 'Light' : 'Dark', schemeName: sc,
+      onScroll: (e) => this.setState({ y: e.currentTarget.scrollTop }),
+      shift: (y * 0.3).toFixed(1),
+      alpha: Math.max(0, Math.min(1, 1 - y / (470 * 0.6))).toFixed(3),
+      tracks: list.map((t, i) => ({ no: i + 1, title: t[0], len: t[1], cls: this.state.cur === i + 1 ? 'cur' : '', pick: () => this.setState({ cur: i + 1 }) }))
+    };
+  }
+}
+</script>
+</body>
+</html>

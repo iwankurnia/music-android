@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Song menu</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,100..1000&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}a:hover{color:inherit}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}
+.dark{--card:#26292c;--chip:#2e3235;--tx:#eef0f1;--mu:#a9b0b5;--ol:#8a9297;--ac:#ffb68a;--on:#3a1d0b;--co:#5a3420;--onco:#ffdcc6;--dim:rgba(0,0,0,.62);--sheet:#1d2022;--warn:#ffb4ab}
+.light{--card:#F3EEEB;--chip:#ECE6E2;--tx:#1C1B1C;--mu:#5F5A5C;--ol:#7A7375;--ac:#9A4F24;--on:#FFFFFF;--co:#FFDBC9;--onco:#331200;--dim:rgba(30,20,15,.42);--sheet:#FFFFFF;--warn:#ba1a1a}
+.dark.blue{--sheet:#1f2227;--card:#282b30;--ac:#A8C7FA;--on:#062E6F;--co:#284777;--onco:#D6E3FF}
+.light.blue{--card:#F0F0F7;--chip:#E8E8F0;--ac:#415F91;--on:#FFFFFF;--co:#D6E3FF;--onco:#001B3E}
+.dark.green{--sheet:#1e221d;--card:#272c26;--ac:#A5D395;--on:#11380D;--co:#275021;--onco:#C1F0AF}
+.light.green{--card:#EFF3E9;--chip:#E8ECE3;--ac:#3B6939;--on:#FFFFFF;--co:#BCF0B4;--onco:#002204}
+.app{width:390px;height:844px;position:relative;overflow:hidden;color:var(--tx);font-family:'Roboto Flex',Roboto,system-ui,sans-serif}
+.q{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;font-weight:600;text-align:center}
+.q span{width:56px;height:56px;border-radius:28px;background:var(--card);display:flex;align-items:center;justify-content:center}
+.q.on span{background:var(--co);color:var(--onco)}
+.grp{display:flex;flex-direction:column;gap:2px}
+.row{min-height:56px;padding:8px 16px;box-sizing:border-box;background:var(--card);border-radius:6px;display:flex;align-items:center;gap:14px;width:100%;font-size:16px;font-weight:550}
+.grp > :first-child{border-radius:22px 22px 6px 6px}
+.grp > :last-child{border-radius:6px 6px 22px 22px}
+.row small{margin-left:auto;font-size:13px;font-weight:500;color:var(--mu)}
+.dl{display:grid;grid-template-columns:104px minmax(0,1fr);gap:8px 12px;padding:14px 18px;border-radius:22px;background:var(--card);font-size:13px}
+.dl dt{color:var(--mu)}
+.dl dd{margin:0;word-break:break-all;font-variant-numeric:tabular-nums}
+.a4{background:radial-gradient(circle at 70% 75%,#ff8a5c 0%,#6b3b5a 45%,#2a2240 100%)}
+</style>
+</helmet>
+<div class="app {{tc}}">
+  <div aria-hidden="true" style="position: absolute; inset: 0;">
+    <dc-import name="NowPlaying" theme="{{themeName}}" scheme="{{schemeName}}" hint-size="390px,844px"></dc-import>
+  </div>
+  <a href="{{L}}NowPlaying.dc.html" aria-label="Close" style="position: absolute; inset: 0; background: var(--dim);"></a>
+
+  <section role="dialog" aria-modal="true" aria-label="Low Tide FM" style="position: absolute; left: 8px; right: 8px; bottom: 8px; max-height: 790px; overflow-y: auto; scrollbar-width: none; padding: 10px 12px 18px; box-sizing: border-box; border-radius: 34px; background: var(--sheet); display: flex; flex-direction: column; gap: 14px;">
+    <span aria-hidden="true" style="width: 36px; height: 4px; border-radius: 2px; background: var(--ol); opacity: .6; align-self: center; flex: none;"></span>
+    <div style="display: flex; align-items: center; gap: 14px; padding: 0 6px;">
+      <span class="a4" style="width: 56px; height: 56px; border-radius: 16px; flex: none;"></span>
+      <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px;">
+        <span style="font-size: 18px; font-weight: 700;">Low Tide FM</span>
+        <span style="font-size: 14px; color: var(--mu);">Kite Radio · Monsoon Static</span>
+      </span>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px;">
+      <button class="q {{nextCls}}" onClick="{{flipNext}}"><span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h10M4 11h10M4 16h6"></path><path d="M16 13l5 3-5 3z"></path></svg></span>{{nextLabel}}</button>
+      <button class="q {{queueCls}}" onClick="{{flipQueue}}"><span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 11h16M4 16h9"></path><path d="M18 14v6M15 17h6"></path></svg></span>{{queueLabel}}</button>
+      <button class="q {{favCls}}" onClick="{{flipFav}}"><span><svg width="22" height="22" viewBox="0 0 24 24" fill="{{favFill}}" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.6-7 10-7 10z"></path></svg></span>Favourite</button>
+      <button class="q"><span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5.5" r="2.5"></circle><circle cx="6" cy="12" r="2.5"></circle><circle cx="18" cy="18.5" r="2.5"></circle><path d="M8.2 10.8l7.6-4M8.2 13.2l7.6 4"></path></svg></span>Share file</button>
+    </div>
+
+    <div class="grp">
+      <a href="{{L}}AddToPlaylist.dc.html" class="row">Add to playlist<small>In Commute</small></a>
+      <a href="{{L}}Album.dc.html" class="row">Go to album<small>Monsoon Static</small></a>
+      <a href="{{L}}Artist.dc.html" class="row">Go to artist<small>Kite Radio</small></a>
+      <a href="{{L}}Lyrics.dc.html" class="row">Lyrics<small>Synced, .lrc</small></a>
+      <a href="{{L}}TagEditor.dc.html" class="row">Edit tags and art</a>
+      <a href="{{L}}Downloads.dc.html" class="row">Download for offline<small>On Home NAS</small></a>
+      <button class="row" aria-expanded="{{info}}" onClick="{{flipInfo}}">Song details<small>{{infoLabel}}</small></button>
+    </div>
+
+    <sc-if value="{{info}}" hint-placeholder-val="{{ false }}">
+      <dl class="dl" style="margin: 0;">
+        <dt>Format</dt><dd>FLAC · 24-bit · 48 kHz · stereo</dd>
+        <dt>Bit rate</dt><dd>1,712 kbps · 66.3 MB</dd>
+        <dt>Where</dt><dd>smb://192.168.1.10/Music/Kite Radio/Monsoon Static/04 Low Tide FM.flac</dd>
+        <dt>Loudness</dt><dd>ReplayGain −7.2 dB (album)</dd>
+        <dt>Plays</dt><dd>48 · last today at 21:40</dd>
+        <dt>Added</dt><dd>26 November 2026</dd>
+      </dl>
+    </sc-if>
+
+    <div class="grp">
+      <button class="row" style="color: var(--warn);">Hide from library</button>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["Dark","Light"],"default":"Dark"},"scheme":{"editor":"enum","options":["Apricot","Blue","Green"],"default":"Apricot"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { next: false, queue: false, fav: true, info: true }; }
+  renderVals() {
+    const lt = this.props.theme === 'Light';
+    const sc = this.props.scheme || 'Apricot';
+    const s = this.state;
+    return {
+      tc: (lt ? 'light ' : 'dark ') + sc.toLowerCase(),
+      L: lt ? 'Light' : '', themeName: lt ? 'Light' : 'Dark', schemeName: sc,
+      nextCls: s.next ? 'on' : '', nextLabel: s.next ? 'Plays next' : 'Play next', flipNext: () => this.setState({ next: !s.next }),
+      queueCls: s.queue ? 'on' : '', queueLabel: s.queue ? 'In queue' : 'Add to queue', flipQueue: () => this.setState({ queue: !s.queue }),
+      favCls: s.fav ? 'on' : '', favFill: s.fav ? 'currentColor' : 'none', flipFav: () => this.setState({ fav: !s.fav }),
+      info: s.info, infoLabel: s.info ? 'Hide' : 'Show', flipInfo: () => this.setState({ info: !s.info })
+    };
+  }
+}
+</script>
+</body>
+</html>

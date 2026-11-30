@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sound and equaliser</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,100..1000&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}a:hover{color:inherit}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}
+.dark{--bg:#101314;--card:#1a1d1f;--chip:#24282b;--tx:#eef0f1;--mu:#a9b0b5;--ui:#c9cfd3;--ol:#8a9297;--ac:#ffb68a;--on:#3a1d0b;--co:#5a3420;--onco:#ffdcc6}
+.light{--bg:#FBF8F6;--card:#F3EEEB;--chip:#ECE6E2;--tx:#1C1B1C;--mu:#5F5A5C;--ui:#4D484A;--ol:#7A7375;--ac:#9A4F24;--on:#FFFFFF;--co:#FFDBC9;--onco:#331200}
+.dark.blue{--bg:#111318;--card:#1D2024;--chip:#282A2F;--ac:#A8C7FA;--on:#062E6F;--co:#284777;--onco:#D6E3FF}
+.light.blue{--bg:#F9F9FF;--card:#F0F0F7;--chip:#E8E8F0;--ac:#415F91;--on:#FFFFFF;--co:#D6E3FF;--onco:#001B3E}
+.dark.green{--bg:#10140F;--card:#1C201B;--chip:#262B25;--ac:#A5D395;--on:#11380D;--co:#275021;--onco:#C1F0AF}
+.light.green{--bg:#F7FBF1;--card:#EFF3E9;--chip:#E8ECE3;--ac:#3B6939;--on:#FFFFFF;--co:#BCF0B4;--onco:#002204}
+.app{width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--tx);font-family:'Roboto Flex',Roboto,system-ui,sans-serif}
+.scroll{position:absolute;inset:0;overflow-y:auto;scrollbar-width:none}
+.col{padding:0 12px 60px;box-sizing:border-box;display:flex;flex-direction:column;gap:16px}
+.head{height:263px;margin-bottom:16px;padding:56px 8px 0;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;will-change:transform,opacity}
+.h1{margin:0;font-size:52px;line-height:56px;font-weight:800;letter-spacing:-1px}
+.sub{margin:8px 0 0;font-size:16px;line-height:22px;color:var(--mu)}
+.circ{width:44px;height:44px;border-radius:22px;background:var(--chip);display:flex;align-items:center;justify-content:center;flex:none}
+.cap{margin:0;padding:0 8px;font-size:13px;font-weight:650;letter-spacing:.6px;text-transform:uppercase;color:var(--ac)}
+.chip{height:40px;padding:0 14px;border-radius:20px;background:var(--chip);font-size:13px;font-weight:600;color:var(--ui);white-space:nowrap;flex:none;display:inline-flex;align-items:center}
+.chip.on{background:var(--co);color:var(--onco)}
+.card{padding:16px 12px 12px;border-radius:28px;background:var(--card)}
+.band{display:flex;flex-direction:column;align-items:center;gap:6px;flex:1;min-width:0}
+.band input{writing-mode:vertical-lr;direction:rtl;width:28px;height:150px;margin:0;accent-color:var(--ac)}
+.band small{font-size:11px;color:var(--mu);font-variant-numeric:tabular-nums}
+.band b{font-size:11px;font-weight:650;font-variant-numeric:tabular-nums}
+.grp{display:flex;flex-direction:column;gap:2px}
+.row{min-height:66px;padding:10px 14px 10px 18px;box-sizing:border-box;background:var(--card);border-radius:6px;display:flex;align-items:center;gap:14px;width:100%}
+.grp > :first-child{border-radius:22px 22px 6px 6px}
+.grp > :last-child{border-radius:6px 6px 22px 22px}
+.txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.t1{font-size:16px;font-weight:600}
+.t2{font-size:13px;color:var(--mu);font-variant-numeric:tabular-nums}
+.sw{width:52px;height:32px;border-radius:16px;background:var(--chip);border:2px solid var(--ol);box-sizing:border-box;position:relative;flex:none}
+.sw::after{content:"";position:absolute;left:4px;top:4px;width:20px;height:20px;border-radius:10px;background:var(--ol)}
+.sw.on{background:var(--ac);border-color:var(--ac)}
+.sw.on::after{left:24px;background:var(--on)}
+.mini{display:flex;padding:4px;border-radius:24px;background:var(--chip)}
+.mini button{height:40px;padding:0 12px;border-radius:20px;font-size:13px;font-weight:600;color:var(--ui)}
+.mini button.on{background:var(--co);color:var(--onco)}
+</style>
+</helmet>
+<div class="app {{tc}}">
+  <div class="scroll" onScroll="{{onScroll}}">
+    <div class="col">
+      <header class="head" style="transform: translateY({{shift}}px); opacity: {{alpha}};">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin: 0 -8px;">
+          <a href="{{L}}NowPlaying.dc.html" aria-label="Back to Now Playing" class="circ"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></a>
+          <button class="sw {{eqCls}}" role="switch" aria-checked="{{eq}}" aria-label="Equaliser" onClick="{{flipEq}}"></button>
+        </div>
+        <div>
+          <h1 class="h1">Sound</h1>
+          <p class="sub">{{status}}</p>
+        </div>
+      </header>
+
+      <div role="radiogroup" aria-label="Preset" style="display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin-top: -16px;">
+        <sc-for list="{{presets}}" as="p" hint-placeholder-count="6">
+          <button class="chip {{p.cls}}" role="radio" aria-checked="{{p.on}}" onClick="{{p.pick}}">{{p.label}}</button>
+        </sc-for>
+      </div>
+
+      <section class="card" aria-label="Ten-band equaliser" style="opacity: {{eqOpacity}};">
+        <div style="display: flex; gap: 2px;">
+          <sc-for list="{{bands}}" as="b" hint-placeholder-count="10">
+            <div class="band">
+              <b>{{b.label}}</b>
+              <input type="range" min="-12" max="12" step="1" value="{{b.v}}" onChange="{{b.set}}" aria-label="{{b.hz}} hertz">
+              <small>{{b.hz}}</small>
+            </div>
+          </sc-for>
+        </div>
+      </section>
+
+      <h2 class="cap">Effects</h2>
+      <div class="grp">
+        <div class="row" style="flex-wrap: wrap;">
+          <span class="txt"><span class="t1">Bass boost</span><span class="t2">{{bass}} %</span></span>
+          <label for="eq-bass" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);">Bass boost</label>
+          <input id="eq-bass" type="range" min="0" max="100" value="{{bass}}" onChange="{{setBass}}" style="width: 160px; accent-color: var(--ac);">
+        </div>
+        <div class="row">
+          <span class="txt"><span class="t1">Crossfade</span><span class="t2">{{xfLabel}}</span></span>
+          <label for="eq-xf" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);">Crossfade seconds</label>
+          <input id="eq-xf" type="range" min="0" max="12" value="{{xf}}" onChange="{{setXf}}" style="width: 160px; accent-color: var(--ac);">
+        </div>
+        <button class="row" role="switch" aria-checked="{{gap}}" onClick="{{flipGap}}"><span class="txt"><span class="t1">Gapless playback</span><span class="t2">Live albums run on without a pause</span></span><span class="sw {{gapCls}}" aria-hidden="true"></span></button>
+        <div class="row">
+          <span class="txt"><span class="t1">ReplayGain</span><span class="t2">Evens out loudness</span></span>
+          <div class="mini" role="radiogroup" aria-label="ReplayGain">
+            <sc-for list="{{rg}}" as="r" hint-placeholder-count="3">
+              <button class="{{r.cls}}" role="radio" aria-checked="{{r.on}}" onClick="{{r.pick}}">{{r.label}}</button>
+            </sc-for>
+          </div>
+        </div>
+        <div class="row">
+          <span class="txt"><span class="t1">Speed</span><span class="t2">Pitch stays the same</span></span>
+          <button class="chip on" onClick="{{nextSpeed}}">{{speed}}</button>
+        </div>
+      </div>
+      <p style="margin: 0; padding: 0 8px; font-size: 13px; line-height: 1.45; color: var(--mu);">Each output keeps its own settings: phone speaker, wired, Bluetooth and speakers on the network.</p>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["Dark","Light"],"default":"Dark"},"scheme":{"editor":"enum","options":["Apricot","Blue","Green"],"default":"Apricot"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { y: 0, eq: true, preset: 'Jazz', v: [4, 3, 1, 0, -1, -1, 0, 2, 3, 4], bass: 25, xf: 4, gap: true, rg: 'Album', speed: 1 }; }
+  renderVals() {
+    const lt = this.props.theme === 'Light';
+    const sc = this.props.scheme || 'Apricot';
+    const s = this.state;
+    const y = Math.max(0, s.y);
+    const hz = ['31', '62', '125', '250', '500', '1k', '2k', '4k', '8k', '16k'];
+    const presets = { Flat: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], Bass: [7, 6, 4, 2, 0, 0, 0, 0, 0, 0], Vocal: [-2, -1, 0, 2, 4, 4, 3, 1, 0, -1], Jazz: [4, 3, 1, 0, -1, -1, 0, 2, 3, 4], Rock: [5, 3, 1, -1, -2, 0, 2, 4, 5, 5] };
+    const names = ['Flat', 'Bass', 'Vocal', 'Jazz', 'Rock', 'Custom'];
+    const speeds = [1, 1.25, 1.5, 0.75];
+    return {
+      tc: (lt ? 'light ' : 'dark ') + sc.toLowerCase(),
+      L: lt ? 'Light' : '',
+      onScroll: (e) => this.setState({ y: e.currentTarget.scrollTop }),
+      shift: (y * 0.3).toFixed(1),
+      alpha: Math.max(0, Math.min(1, 1 - y / (263 * 0.6))).toFixed(3),
+      status: s.eq ? 'Equaliser on · ' + s.preset + ' · Buds' : 'Equaliser off · Buds',
+      eq: s.eq, eqCls: s.eq ? 'on' : '', flipEq: () => this.setState({ eq: !s.eq }), eqOpacity: s.eq ? 1 : 0.45,
+      presets: names.map((n) => ({ label: n, on: s.preset === n, cls: s.preset === n ? 'on' : '', pick: () => this.setState(presets[n] ? { preset: n, v: presets[n].slice() } : { preset: n }) })),
+      bands: s.v.map((val, i) => ({ v: val, hz: hz[i], label: (val > 0 ? '+' : '') + val, set: (e) => { const nv = s.v.slice(); nv[i] = Number(e.target.value); this.setState({ v: nv, preset: 'Custom' }); } })),
+      bass: s.bass, setBass: (e) => this.setState({ bass: Number(e.target.value) }),
+      xf: s.xf, xfLabel: s.xf ? s.xf + ' seconds' : 'Off', setXf: (e) => this.setState({ xf: Number(e.target.value) }),
+      gap: s.gap, gapCls: s.gap ? 'on' : '', flipGap: () => this.setState({ gap: !s.gap }),
+      rg: ['Off', 'Track', 'Album'].map((n) => ({ label: n, on: s.rg === n, cls: s.rg === n ? 'on' : '', pick: () => this.setState({ rg: n }) })),
+      speed: s.speed + '×', nextSpeed: () => this.setState({ speed: speeds[(speeds.indexOf(s.speed) + 1) % speeds.length] })
+    };
+  }
+}
+</script>
+</body>
+</html>

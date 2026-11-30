@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Synced lyrics</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,100..1000&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}a:hover{color:inherit}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}
+.dark{--tx:#eef0f1;--mu:#c3c0c8;--past:rgba(238,240,241,.42);--ac:#ffb68a;--on:#3a1d0b;--co:#5a3420;--onco:#ffdcc6;--glass:rgba(255,255,255,.1);--np:radial-gradient(120% 70% at 50% 0%,#7a3f5e 0%,#3a2748 45%,#141318 100%)}
+.light{--tx:#1C1B1C;--mu:#57505a;--past:rgba(28,27,28,.38);--ac:#9A4F24;--on:#FFFFFF;--co:#FFDBC9;--onco:#331200;--glass:rgba(255,255,255,.55);--np:radial-gradient(120% 70% at 50% 0%,#ffd2bd 0%,#f1dcec 50%,#fbf8f6 100%)}
+.dark.blue{--ac:#A8C7FA;--on:#062E6F;--co:#284777;--onco:#D6E3FF}
+.light.blue{--ac:#415F91;--on:#FFFFFF;--co:#D6E3FF;--onco:#001B3E}
+.dark.green{--ac:#A5D395;--on:#11380D;--co:#275021;--onco:#C1F0AF}
+.light.green{--ac:#3B6939;--on:#FFFFFF;--co:#BCF0B4;--onco:#002204}
+.app{width:390px;height:844px;position:relative;overflow:hidden;background:var(--np);color:var(--tx);font-family:'Roboto Flex',Roboto,system-ui,sans-serif}
+.circ{width:44px;height:44px;border-radius:22px;background:var(--glass);display:flex;align-items:center;justify-content:center;flex:none}
+.ln{display:block;width:100%;font-size:28px;line-height:36px;font-weight:780;letter-spacing:-.3px;color:var(--past);transition:color .3s}
+.ln.now{color:var(--tx)}
+.ln.next{color:var(--mu);opacity:.6}
+.dark{--sheet:#1d2022}.light{--sheet:#FFFFFF}
+.menu{position:absolute;right:12px;top:92px;width:260px;padding:8px;border-radius:28px;background:var(--sheet);color:var(--tx);box-shadow:0 8px 24px rgba(0,0,0,.35);display:flex;flex-direction:column;gap:2px;z-index:3}
+.mi{height:48px;padding:0 14px;border-radius:24px;display:flex;align-items:center;font-size:15px;font-weight:550;width:100%;box-sizing:border-box}
+.tb{height:36px;padding:0 12px;border-radius:18px;background:var(--glass);font-size:13px;font-weight:650}
+.a4{background:radial-gradient(circle at 70% 75%,#ff8a5c 0%,#6b3b5a 45%,#2a2240 100%)}
+</style>
+</helmet>
+<div class="app {{tc}}">
+  <div style="position: absolute; left: 12px; right: 12px; top: 40px; display: flex; align-items: center; gap: 12px;">
+    <a href="{{L}}NowPlaying.dc.html" aria-label="Back to Now Playing" class="circ"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9.5l6 6 6-6"></path></svg></a>
+    <span class="a4" style="width: 44px; height: 44px; border-radius: 12px; flex: none;"></span>
+    <span style="flex: 1; min-width: 0; display: flex; flex-direction: column;">
+      <span style="font-size: 15px; font-weight: 650;">Low Tide FM</span>
+      <span style="font-size: 13px; color: var(--mu);">Kite Radio</span>
+    </span>
+    <button aria-label="Lyrics options" aria-expanded="{{menu}}" onClick="{{flipMenu}}" class="circ"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5.5" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle cx="12" cy="18.5" r="1.8"></circle></svg></button>
+  </div>
+
+  <div style="position: absolute; left: 24px; right: 24px; top: 118px; bottom: 150px; overflow: hidden; display: flex; flex-direction: column; gap: 18px; -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 12%, #000 82%, transparent 100%); mask-image: linear-gradient(180deg, transparent 0, #000 12%, #000 82%, transparent 100%);">
+    <sc-for list="{{lines}}" as="l" hint-placeholder-count="9">
+      <button class="ln {{l.cls}}" onClick="{{l.pick}}" aria-current="{{l.cur}}" style="font-size: {{fs}}px; line-height: {{lh}}px;">{{l.text}}</button>
+    </sc-for>
+  </div>
+
+  <sc-if value="{{menu}}" hint-placeholder-val="{{ false }}">
+    <div class="menu" role="menu" aria-label="Lyrics options">
+      <div style="height: 48px; padding: 0 6px 0 14px; display: flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 550;">
+        <span style="flex: 1;">Timing</span>
+        <button class="tb" role="menuitem" aria-label="Show lyrics half a second earlier" onClick="{{earlier}}">−0.5 s</button>
+        <button class="tb" role="menuitem" aria-label="Show lyrics half a second later" onClick="{{later}}">+0.5 s</button>
+      </div>
+      <span style="padding: 0 14px 6px; font-size: 12px; color: var(--mu);">{{offsetLabel}}</span>
+      <button class="mi" role="menuitem" onClick="{{flipSize}}">Text size: {{sizeLabel}}</button>
+      <button class="mi" role="menuitem">Look up online (LRCLIB)</button>
+      <a class="mi" role="menuitem" href="{{L}}TagEditor.dc.html">Edit lyrics</a>
+    </div>
+  </sc-if>
+
+  <div style="position: absolute; left: 16px; right: 16px; bottom: 40px; display: flex; flex-direction: column; gap: 12px;">
+    <div style="display: flex; justify-content: center;">
+      <span style="height: 30px; padding: 0 12px; border-radius: 15px; background: var(--glass); font-size: 12px; font-weight: 600; color: var(--mu); display: inline-flex; align-items: center; gap: 6px;">Synced · from the .lrc file beside the song</span>
+    </div>
+    <div style="position: relative; height: 64px;">
+      <button aria-label="Previous line" class="circ" style="position: absolute; left: 0; top: 10px;" onClick="{{prev}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 14.5l6-6 6 6"></path></svg></button>
+      <button aria-label="{{playLabel}}" onClick="{{flip}}" style="position: absolute; left: 50%; top: 0; transform: translateX(-50%); width: 92px; height: 64px; border-radius: 26px; background: var(--ac); color: var(--on); display: flex; align-items: center; justify-content: center;">
+        <sc-if value="{{playing}}" hint-placeholder-val="{{ true }}"><svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.5"></rect><rect x="14" y="5" width="4" height="14" rx="1.5"></rect></svg></sc-if>
+        <sc-if value="{{paused}}" hint-placeholder-val="{{ false }}"><svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 001.5.9l10-6.5a1 1 0 000-1.7l-10-6.5A1 1 0 008 5.5z"></path></svg></sc-if>
+      </button>
+      <button aria-label="Next line" class="circ" style="position: absolute; right: 0; top: 10px;" onClick="{{next}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9.5l6 6 6-6"></path></svg></button>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["Dark","Light"],"default":"Dark"},"scheme":{"editor":"enum","options":["Apricot","Blue","Green"],"default":"Apricot"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { cur: 3, playing: true, menu: false, off: 0, big: true }; }
+  renderVals() {
+    const lt = this.props.theme === 'Light';
+    const s = this.state;
+    const text = ['The kettle sings at half past two', 'the city hums in borrowed blue', 'I tune you in on the low tide FM', 'static rolling in again', 'your voice between the stations', 'like rain on someone else’s roof', 'I hold the dial until it’s morning', 'and the morning holds the proof', 'low tide, low tide'];
+    const first = Math.max(0, s.cur - 3);
+    return {
+      tc: (lt ? 'light ' : 'dark ') + String(this.props.scheme || 'Apricot').toLowerCase(),
+      L: lt ? 'Light' : '',
+      menu: s.menu, flipMenu: () => this.setState({ menu: !s.menu }),
+      earlier: () => this.setState({ off: s.off - 1 }), later: () => this.setState({ off: s.off + 1 }),
+      offsetLabel: s.off === 0 ? 'As timed in the file' : 'Shifted ' + (s.off > 0 ? '+' : '−') + (Math.abs(s.off) * 0.5).toFixed(1) + ' s, saved for this song',
+      flipSize: () => this.setState({ big: !s.big }), sizeLabel: s.big ? 'large' : 'small',
+      fs: s.big ? 28 : 21, lh: s.big ? 36 : 28,
+      lines: text.slice(first).map((t, k) => {
+        const i = first + k;
+        return { text: t, cur: i === s.cur ? 'true' : 'false', cls: i === s.cur ? 'now' : (i > s.cur ? 'next' : ''), pick: () => this.setState({ cur: i }) };
+      }),
+      prev: () => this.setState({ cur: Math.max(0, s.cur - 1) }),
+      next: () => this.setState({ cur: Math.min(text.length - 1, s.cur + 1) }),
+      playing: s.playing, paused: !s.playing, playLabel: s.playing ? 'Pause' : 'Play',
+      flip: () => this.setState({ playing: !s.playing })
+    };
+  }
+}
+</script>
+</body>
+</html>
