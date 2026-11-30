@@ -23,8 +23,25 @@ object ExtrasModule {
         scope.launch {
             SettingsStore.flow(app).map { it.androidAuto }.distinctUntilChanged().collect { AutoBrowse.enabled = it }
         }
-        // MERGE WIRING (main session): connect the player's BrowseTree hook to AutoBrowse, e.g.
-        // BrowseTree.provider = object : BrowseProvider { root() = AutoBrowse.root(); getChildren(id, page, size) = AutoBrowse.children(id, page, size); getItem(id) = AutoBrowse.item(id); search(q) = AutoBrowse.search(q) }
+        // Android Auto: the player's library session asks this tree for everything.
+        com.iwankurnia.music.feature.player.BrowseTree.provider = object : com.iwankurnia.music.feature.player.BrowseProvider {
+            override fun getRoot(params: androidx.media3.session.MediaLibraryService.LibraryParams?) = AutoBrowse.root()
+            override fun getChildren(parentId: String, page: Int, pageSize: Int, params: androidx.media3.session.MediaLibraryService.LibraryParams?) =
+                AutoBrowse.children(parentId, page, pageSize)
+            override fun getItem(mediaId: String) = AutoBrowse.item(mediaId)
+            override fun search(query: String, params: androidx.media3.session.MediaLibraryService.LibraryParams?) = AutoBrowse.search(query)
+            /** Smart playlists and artists, which the player does not expand itself. */
+            override fun resolve(mediaId: String): List<androidx.media3.common.MediaItem>? {
+                val songs = when {
+                    mediaId.startsWith("playlist:") -> mediaId.removePrefix("playlist:").toLongOrNull()?.let { AutoBrowse.playlistSongs(it) }
+                    mediaId.startsWith("artist:") -> mediaId.removePrefix("artist:").let { name ->
+                        com.iwankurnia.music.core.data.Library.songs("artist = ? COLLATE NOCASE", arrayOf(name), "album_key, disc, track")
+                    }
+                    else -> null
+                } ?: return null
+                return songs.map { com.iwankurnia.music.feature.player.PlayerItems.song(it) }
+            }
+        }
 
         // Someone else (the player) dropped the speaker: free it here too.
         scope.launch {
