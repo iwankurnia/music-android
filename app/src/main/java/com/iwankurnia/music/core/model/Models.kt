@@ -126,3 +126,17 @@ object NasUri {
         return id to path
     }
 }
+
+/**
+ * How songs group into albums: album artist (or the artist when there is none) and album name,
+ * trimmed and lower-cased. "" when the song has no album name (it is in no album).
+ * Added by the collections track (the tag editor recomputes keys after edits); scanners should use
+ * it too so an edited album and a rescanned one keep the same key.
+ */
+object AlbumKeys {
+    fun of(albumArtist: String, artist: String, album: String): String {
+        if (album.isBlank()) return ""
+        val who = albumArtist.ifBlank { artist }.trim().lowercase()
+        return who + "|" + album.trim().lowercase()
+    }
+}
